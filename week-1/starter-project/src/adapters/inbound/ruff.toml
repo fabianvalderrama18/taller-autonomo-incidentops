@@ -5,3 +5,10 @@ extend = "../../../pyproject.toml"
 "sqlalchemy" = { msg = "Los adaptadores primarios no importan ORMs (ADR-001)." }
 "src.adapters.outbound.incident_repository" = { msg = "Use src.adapters.outbound.factory en lugar del repositorio concreto." }
 "src.adapters.outbound.sqlite_repository" = { msg = "Use src.adapters.outbound.factory en lugar del repositorio concreto." }
+
+"psycopg" = { msg = "PostgreSQL pertenece al adaptador outbound." }
+"pgvector" = { msg = "La búsqueda vectorial pertenece al adaptador outbound." }
+"src.adapters.outbound.postgres_repository" = { msg = "Use la factory." }
+"langchain" = { msg = "Los SDK de agentes pertenecen al adaptador outbound (ADR-007)." }
+"langgraph" = { msg = "Los SDK de agentes pertenecen al adaptador outbound (ADR-007)." }
+"google.genai" = { msg = "Los SDK de inferencia pertenecen al adaptador outbound (ADR-007)." }

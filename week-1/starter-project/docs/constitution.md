@@ -36,3 +36,7 @@ Esta constitución fija las decisiones rectoras del producto y de la ingeniería
 
 - Un cambio de regla de dominio, de puerto o de motor de persistencia requiere ADR aceptado y la consiguiente actualización de esta constitución.
 - Ante cualquier conflicto rige el orden: Constitución > ADR > especificación > `AGENTS.md`.
+
+## Artículo V — Enmienda H005 (ADR-007)
+
+El Artículo I.4 se reemplaza parcialmente: la inferencia en tiempo de ejecución se admite solo en `src/adapters/outbound/`, detrás de `TriageClassifierPort`, para proponer severidad, componente, equipo y clave de correlación. `RuleBasedTriageClassifier` permanece en el dominio como línea base y fallback automático; la aplicación valida la propuesta y mantiene idéntico resultado en REST, CLI y MCP. Los artículos anteriores se conservan sin modificación y la enmienda se registra en ADR-007 porque los números 005 y 006 ya están ocupados.

@@ -25,3 +25,15 @@ def parse_reference_time(value: str | None) -> datetime | None:
     if parsed.tzinfo is not None:
         raise ValueError("reference_time no debe incluir zona horaria")
     return parsed
+
+
+def parse_lifecycle_time(value: str | None) -> datetime | None:
+    """Acepta fecha y hora ISO con offset opcional; dominio normaliza la zona."""
+    if value is None:
+        return None
+    if not re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})?",
+        value,
+    ):
+        raise ValueError("Fecha inválida: se requiere fecha y hora ISO 8601")
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))

@@ -13,10 +13,11 @@ import time
 from src.domain.models import Incident, SeverityLevel
 from src.domain.sla_calculator import SLA_POLICY_TABLE
 
-_ACTIVE_STATUSES = ("OPEN", "IN_PROGRESS")
+_ACTIVE_STATUSES = ("OPEN", "IN_PROGRESS", "ESCALATION_REQUIRED")
 
 _SELECT_COLUMNS = """
-    i.incident_id, i.title, i.component, i.severity, i.status, i.created_at, i.resolved_at
+    i.incident_id, i.title, i.component, i.severity, i.status, i.created_at, i.resolved_at,
+    i.recommended_team, i.duplicate_group_key
 """
 
 
@@ -24,7 +25,7 @@ class SQLiteIncidentRepository:
     """Implementación estructural de `IncidentRepositoryPort` sobre SQLite3."""
 
     def __init__(self, db_path: str = ":memory:") -> None:
-        self.conn = sqlite3.connect(db_path)
+        self.conn = sqlite3.connect(db_path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self._init_schema()
 
@@ -58,6 +59,11 @@ class SQLiteIncidentRepository:
             ON incidents(component, status)
             """
         )
+        columns = {row[1] for row in cursor.execute("PRAGMA table_info(incidents)")}
+        for column in ("recommended_team", "duplicate_group_key"):
+            if column not in columns:
+                cursor.execute(f"ALTER TABLE incidents ADD COLUMN {column} TEXT")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_dup_key ON incidents(duplicate_group_key, status)")
         for rule in SLA_POLICY_TABLE.values():
             cursor.execute(
                 """
@@ -77,6 +83,8 @@ class SQLiteIncidentRepository:
             severity=row["severity"],
             status=row["status"],
             created_at=datetime.fromisoformat(row["created_at"]),
+            recommended_team=row["recommended_team"],
+            duplicate_group_key=row["duplicate_group_key"],
             resolved_at=(
                 datetime.fromisoformat(row["resolved_at"]) if row["resolved_at"] else None
             ),
@@ -87,9 +95,10 @@ class SQLiteIncidentRepository:
         with self.conn:
             self.conn.execute(
                 """
-                INSERT OR REPLACE INTO incidents
-                (incident_id, title, component, severity, status, created_at, resolved_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO incidents
+                (incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(incident_id) DO UPDATE SET title=excluded.title, component=excluded.component, severity=excluded.severity, status=excluded.status, created_at=excluded.created_at, resolved_at=excluded.resolved_at, recommended_team=excluded.recommended_team, duplicate_group_key=excluded.duplicate_group_key
                 """,
                 (
                     incident.incident_id,
@@ -99,6 +108,8 @@ class SQLiteIncidentRepository:
                     incident.status,
                     incident.created_at.isoformat(),
                     incident.resolved_at.isoformat() if incident.resolved_at else None,
+                    incident.recommended_team,
+                    incident.duplicate_group_key,
                 ),
             )
 
@@ -111,25 +122,19 @@ class SQLiteIncidentRepository:
         row = cursor.fetchone()
         return self._to_incident(row) if row else None
 
-    def find_open_duplicates(
-        self, component: str, severity: SeverityLevel, created_after: datetime | None = None
-    ) -> list[Incident]:
-        """Activos del mismo componente y severidad; preparación para H003."""
-        since = created_after.isoformat() if created_after else None
-        cursor = self.conn.execute(
-            f"""
-            SELECT {_SELECT_COLUMNS}
-            FROM incidents AS i
-            INNER JOIN sla_policies AS p ON p.severity = i.severity
-            WHERE i.status IN (?, ?)
-              AND i.component = ?
-              AND i.severity = ?
-              AND (? IS NULL OR i.created_at >= ?)
-            ORDER BY i.incident_id
-            """,
-            (*_ACTIVE_STATUSES, component, severity, since, since),
-        )
-        return [self._to_incident(row) for row in cursor.fetchall()]
+    def find_open_duplicates(self, duplicate_group_key: str,
+                             exclude_incident_id: str | None = None) -> list[Incident]:
+        """Equivalencia por clave entre abiertos, excluyendo el ID solicitado."""
+        rows = self.conn.execute(
+            f"""SELECT {_SELECT_COLUMNS} FROM incidents AS i
+            WHERE i.status IN (?, ?, ?) AND i.duplicate_group_key = ?
+            AND (? IS NULL OR i.incident_id <> ?) ORDER BY i.incident_id""",
+            (*_ACTIVE_STATUSES, duplicate_group_key, exclude_incident_id, exclude_incident_id),
+        ).fetchall()
+        return [self._to_incident(row) for row in rows]
+
+    def close(self) -> None:
+        self.conn.close()
 
     def list_active_incidents(self, component_filter: str | None = None) -> list[Incident]:
         """Devuelve activos ordenados por identificador en una sola consulta."""
@@ -138,7 +143,7 @@ class SQLiteIncidentRepository:
             SELECT {_SELECT_COLUMNS}
             FROM incidents AS i
             INNER JOIN sla_policies AS p ON p.severity = i.severity
-            WHERE i.status IN (?, ?)
+            WHERE i.status IN (?, ?, ?)
               AND (? IS NULL OR i.component = ?)
             ORDER BY i.incident_id
             """,

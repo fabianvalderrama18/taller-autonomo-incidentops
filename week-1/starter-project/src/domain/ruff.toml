@@ -8,3 +8,5 @@ extend = "../../pyproject.toml"
 "sqlalchemy" = { msg = "El dominio no importa ORMs (ADR-001)." }
 "src.application" = { msg = "El dominio no importa la aplicación (ADR-003)." }
 "src.adapters" = { msg = "El dominio no importa adaptadores (ADR-003)." }
+
+"psycopg" = { msg = "PostgreSQL pertenece al adaptador outbound." }

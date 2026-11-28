@@ -5,6 +5,7 @@ Sin festivos. Tiempo O(D), memoria O(1) para horario hábil.
 """
 from datetime import datetime, time, timedelta
 from typing import Dict
+from zoneinfo import ZoneInfo
 
 from src.domain.models import Incident, SLAEvaluation, SLARule, SeverityLevel
 
@@ -99,3 +100,10 @@ def _run_demo() -> None:
 
 if __name__ == "__main__":
     _run_demo()
+
+
+def normalize_datetime(value: datetime) -> datetime:
+    """Interpreta naive como Bogotá y convierte aware a esa hora de negocio."""
+    if value.tzinfo is not None:
+        return value.astimezone(ZoneInfo("America/Bogota")).replace(tzinfo=None)
+    return value

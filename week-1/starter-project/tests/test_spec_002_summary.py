@@ -139,8 +139,9 @@ def test_operaciones_de_persistencia_preparacion_h003(
 ) -> None:
     assert summary_repository.get_incident("INC-A") == canonical_incidents[0]
     assert summary_repository.get_incident("NO-EXISTE") is None
-    duplicates = summary_repository.find_open_duplicates("payments-gateway", "P0")
-    assert [incident.incident_id for incident in duplicates] == ["INC-A"]
+    # H003 reemplaza la búsqueda provisional por componente/severidad (ADR-005).
+    duplicates = summary_repository.find_open_duplicates("clave-ausente")
+    assert duplicates == []
 
 
 @pytest.mark.parametrize(

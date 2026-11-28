@@ -7,3 +7,5 @@ extend = "../../pyproject.toml"
 "sqlite3" = { msg = "La aplicación no importa motores de BD (ADR-001)." }
 "sqlalchemy" = { msg = "La aplicación no importa ORMs (ADR-001)." }
 "src.adapters" = { msg = "La aplicación no importa adaptadores (ADR-003)." }
+
+"psycopg" = { msg = "PostgreSQL pertenece al adaptador outbound." }

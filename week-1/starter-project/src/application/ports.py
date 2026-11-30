@@ -7,6 +7,7 @@ from src.domain.models import (
     Incident,
     IncidentStatus,
     SimilarIncidentMatch,
+    TriageResult,
 )
 
 
@@ -68,3 +69,10 @@ class DuplicateDetectorPort(Protocol):
         raw_text: str,
         duplicate_group_key: str,
     ) -> DuplicateDetectionResult: ...
+
+
+@runtime_checkable
+class TriageClassifierPort(Protocol):
+    """Clasificación sustituible; devuelve exclusivamente entidades de dominio."""
+
+    def classify(self, incident_id: str, raw_text: str) -> TriageResult: ...

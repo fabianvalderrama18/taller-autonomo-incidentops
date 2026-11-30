@@ -1,0 +1,2 @@
+pgvector 0.8.7: vector(768), escritura, coseno y filtro abierto/resuelto OK.
+Proveedor de embeddings sintético. No se invocó Gemini en esta comprobación.

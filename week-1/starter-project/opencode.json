@@ -18,8 +18,7 @@
           "GEMINI_API_KEY": "{env:GEMINI_API_KEY}",
           "GEMINI_MODEL": "{env:GEMINI_MODEL}",
           "GEMINI_EMBEDDING_MODEL": "{env:GEMINI_EMBEDDING_MODEL}"
-        },
-        "enabled": true
+        }
       }
     }
   }

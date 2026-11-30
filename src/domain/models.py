@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Optional
 
-TeamName = str
+TeamName = Literal["Backend-Core", "Security-IAM", "Data-DBA", "Platform-SRE"]
 
 SeverityLevel = Literal["P0", "P1", "P2", "P3"]
 IncidentStatus = Literal["OPEN", "IN_PROGRESS", "ESCALATION_REQUIRED", "RESOLVED"]
@@ -59,3 +59,28 @@ class TriageResult:
     recommended_team: str
     duplicate_group_key: str
     consistency_ratio: float = 1.0
+    strategy: str = "heuristic"
+    similar_incident_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class SimilarIncidentMatch:
+    """Incidente parecido devuelto por una búsqueda semántica."""
+
+    incident_id: str
+    title: str
+    component: str
+    status: IncidentStatus
+    similarity_score: float
+    snippet: str
+
+
+@dataclass(frozen=True)
+class DuplicateDetectionResult:
+    """Resultado explicable de la detección de incidentes equivalentes abiertos."""
+
+    is_duplicate: bool
+    duplicate_of: list[str]
+    strategy: str
+    rationale: str
+    candidate_ids: list[str]

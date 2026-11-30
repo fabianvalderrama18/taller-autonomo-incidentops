@@ -23,7 +23,7 @@ from src.adapters.inbound.reference_time import (
     parse_lifecycle_time,
     parse_reference_time,
 )
-from src.adapters.outbound.factory import create_incident_service
+from src.adapters.outbound.factory import create_incident_service, create_triage_service
 from src.application.services import (
     IncidentNotFoundError,
     IncidentService,
@@ -33,7 +33,6 @@ from src.application.services import (
 logger = logging.getLogger(__name__)
 mcp = MCPServer("IncidentOps", log_level="INFO")
 
-_triage_service = IncidentService()  # H001: sin repositorio, como REST y CLI.
 
 
 @lru_cache(maxsize=1)
@@ -66,8 +65,10 @@ def triage_incident(incident_id: str, raw_text: str) -> dict:
     """Clasifica un reporte y propone severidad, componente, equipo y clave de duplicados.
 
     Funcionamiento y efectos: usa exclusivamente ``IncidentService.triage_incident``;
-    aplica las reglas puras de ``src.domain`` sobre el texto. Es una consulta sin
-    efectos: no abre base de datos, no persiste y no modifica estado. Úsala cuando
+    consulta memoria semántica (hasta 3 antecedentes abiertos o resueltos) como
+    contexto del agente. No persiste incidentes ni modifica su estado. Si falta
+    clave o falla la inferencia usa automáticamente las reglas deterministas;
+    si falla solo la recuperación, clasifica con el texto del reporte. Úsala cuando
     el usuario necesite una propuesta rápida de triaje para un reporte, antes o
     independientemente de que el incidente llegue a registrarse. El ``incident_id``
     solo etiqueta el resultado: nunca influye en la clasificación. El texto no
@@ -82,7 +83,9 @@ def triage_incident(incident_id: str, raw_text: str) -> dict:
     Returns:
         Diccionario JSON con ``incident_id``, ``severity`` (``P0``..``P3``),
         ``component``, ``rationale``, ``recommended_team``, ``duplicate_group_key``
-        y ``consistency_ratio``. Este último existe solo por compatibilidad
+        , ``strategy`` (``langgraph_agent`` o ``heuristic_fallback``),
+        ``similar_incident_ids`` (máximo 3 referencias recuperadas; no implica
+        duplicidad) y ``consistency_ratio``. Este último existe solo por compatibilidad
         histórica: NO debe presentarse como medida de confianza.
 
     Errors / Raises:
@@ -92,7 +95,7 @@ def triage_incident(incident_id: str, raw_text: str) -> dict:
         stderr y se devuelve también como ``ToolError`` sin exponer trazas.
     """
     with _errores("triage_incident"):
-        resultado = _triage_service.triage_incident(incident_id, raw_text)
+        resultado = create_triage_service().triage_incident(incident_id, raw_text)
     return TriageResponse.model_validate(resultado).model_dump(mode="json")
 
 
@@ -130,6 +133,10 @@ def create_incident(
         ``duplicate_group_key``, ``consistency_ratio``) más ``incident_id``,
         ``title``, ``status``, ``created_at`` en ISO, ``resolved_at`` (``null``),
         ``is_duplicate`` (booleano) y ``duplicate_of`` (lista de identificadores).
+        ``triage_strategy`` y su alias ``strategy`` indican triaje agéntico o
+        ``heuristic_fallback`` ante error, timeout o falta de credenciales.
+        ``similar_incident_ids`` expone hasta 3 antecedentes de memoria semántica
+        abiertos o resueltos, como contexto de clasificación y no como duplicados.
 
     Errors / Raises:
         ``ToolError`` si el título o el texto están vacíos, si ``created_at`` no es

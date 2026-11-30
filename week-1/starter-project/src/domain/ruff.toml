@@ -10,3 +10,11 @@ extend = "../../pyproject.toml"
 "src.adapters" = { msg = "El dominio no importa adaptadores (ADR-003)." }
 
 "psycopg" = { msg = "PostgreSQL pertenece al adaptador outbound." }
+"mcp" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
+"langgraph" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
+"langchain" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
+"langchain_core" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
+"langchain_google_genai" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
+"google.genai" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
+"pgvector" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
+"google.generativeai" = { msg = "SDK de inferencia exclusivo de outbound (ADR-007)." }

@@ -1,0 +1,101 @@
+TID251 `langgraph` is banned: Los SDK externos pertenecen a adaptadores (ADR-007).
+ --> src/domain/_boundary_probe.py:1:8
+  |
+1 | import langgraph
+  |        ^^^^^^^^^
+2 | import mcp
+3 | import langchain_google_genai
+  |
+
+F401 [*] `langgraph` imported but unused
+ --> src/domain/_boundary_probe.py:1:8
+  |
+1 | import langgraph
+  |        ^^^^^^^^^
+2 | import mcp
+3 | import langchain_google_genai
+  |
+help: Remove unused import: `langgraph`
+  |
+  - import langgraph
+1 | import mcp
+  |
+
+TID251 `mcp` is banned: Los SDK externos pertenecen a adaptadores (ADR-007).
+ --> src/domain/_boundary_probe.py:2:8
+  |
+1 | import langgraph
+2 | import mcp
+  |        ^^^
+3 | import langchain_google_genai
+4 | import pgvector
+  |
+
+F401 [*] `mcp` imported but unused
+ --> src/domain/_boundary_probe.py:2:8
+  |
+1 | import langgraph
+2 | import mcp
+  |        ^^^
+3 | import langchain_google_genai
+4 | import pgvector
+  |
+help: Remove unused import: `mcp`
+  |
+1 | import langgraph
+  - import mcp
+2 | import langchain_google_genai
+  |
+
+TID251 `langchain_google_genai` is banned: Los SDK externos pertenecen a adaptadores (ADR-007).
+ --> src/domain/_boundary_probe.py:3:8
+  |
+1 | import langgraph
+2 | import mcp
+3 | import langchain_google_genai
+  |        ^^^^^^^^^^^^^^^^^^^^^^
+4 | import pgvector
+  |
+
+F401 [*] `langchain_google_genai` imported but unused
+ --> src/domain/_boundary_probe.py:3:8
+  |
+1 | import langgraph
+2 | import mcp
+3 | import langchain_google_genai
+  |        ^^^^^^^^^^^^^^^^^^^^^^
+4 | import pgvector
+  |
+help: Remove unused import: `langchain_google_genai`
+  |
+2 | import mcp
+  - import langchain_google_genai
+3 | import pgvector
+  |
+
+TID251 `pgvector` is banned: Los SDK externos pertenecen a adaptadores (ADR-007).
+ --> src/domain/_boundary_probe.py:4:8
+  |
+2 | import mcp
+3 | import langchain_google_genai
+4 | import pgvector
+  |        ^^^^^^^^
+
+F401 [*] `pgvector` imported but unused
+ --> src/domain/_boundary_probe.py:4:8
+  |
+2 | import mcp
+3 | import langchain_google_genai
+4 | import pgvector
+  |        ^^^^^^^^
+help: Remove unused import: `pgvector`
+  |
+3 | import langchain_google_genai
+  - import pgvector
+  |
+
+Found 8 errors.
+[*] 4 fixable with `--fix`.
+
+exit_code=1
+Sonda eliminada al terminar.

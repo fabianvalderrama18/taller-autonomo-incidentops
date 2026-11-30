@@ -99,3 +99,16 @@ def canonical_reports() -> dict[str, dict[str, Any]]:
     path = Path(__file__).resolve().parents[1] / "data" / "sample_incidents.json"
     reports: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
     return {report["id"]: report for report in reports}
+
+
+@pytest.fixture(autouse=True)
+def offline_triage_provider(monkeypatch):
+    """La suite nunca consume credenciales reales; cada escenario inyecta su doble."""
+    from src.adapters.outbound import langgraph_triage_agent
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("Proveedor desactivado en la suite offline")
+
+    monkeypatch.setattr(langgraph_triage_agent, "ChatGoogleGenerativeAI", unavailable)

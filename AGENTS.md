@@ -1,8 +1,8 @@
 # AGENTS.md — IncidentOps (taller ISIA, semana 1)
 
 ## Scope
-- La entrega vigente está en la raíz del repositorio (`src/`, `tests/`, `docs/`, `specs/`). `week-1/` remoto se conserva como antecedente histórico de la base main; no es el punto de ejecución de esta entrega. Other top-level dirs (`Lab_CI-CD/`, `mattermost/`, `lab2/`, `taller3/`, etc.) are untracked local material; `mattermost/` has its own AGENTS.md and is unrelated.
-- Python 3.10+, one `src` package, `uv`/`uv.lock`. Runtime now uses FastAPI/Pydantic v2, uvicorn and Typer; `tiktoken` is only for the context-audit tool. Dev deps are pytest/httpx/ruff. Ruff enforces the hexagonal boundaries; verification = BDD acceptance + boundary check + legacy demos + unittest. `.specify/memory/constitution.md` (v1.2.0) is the normative Spec Kit constitution; `docs/constitution.md` is the historical base. `docs/adr/001-persistencia-sqlite-estandar.md` records the SQLite-without-ORM decision and `docs/adr/004-puerto-persistencia-incidentes.md` records the repository-port change.
+- La entrega vigente está en la raíz del repositorio (`src/`, `tests/`, `docs/`, `specs/`). `week-1/starter-project/` conserva la copia de trabajo del taller; la entrega de raíz contiene los mismos módulos H005. Other top-level dirs (`Lab_CI-CD/`, `mattermost/`, `lab2/`, `taller3/`, etc.) are untracked local material; `mattermost/` has its own AGENTS.md and is unrelated.
+- Python 3.11+, one `src` package, `uv`/`uv.lock`. Runtime now uses FastAPI/Pydantic v2, uvicorn and Typer; `tiktoken` is only for the context-audit tool. Dev deps are pytest/httpx/ruff. Ruff enforces the hexagonal boundaries; verification = BDD acceptance + boundary check + legacy demos + unittest. `.specify/memory/constitution.md` (v1.2.0) is the normative Spec Kit constitution; `docs/constitution.md` is the historical base. `docs/adr/001-persistencia-sqlite-estandar.md` records the SQLite-without-ORM decision and `docs/adr/004-puerto-persistencia-incidentes.md` records the repository-port change.
 
 ## Commands — run from the repository root
 - `uv lock && uv sync` after dependency changes; `uv.lock` is the source of truth. `uv run --offline ...` only works once the new wheels are cached; older evidence was produced offline.
@@ -23,7 +23,7 @@
 - Triage classifies from report text only: normalize accents/case/whitespace, never branch on `incident_id`; `EXPECTED` in `src/domain/triage_rules.py` is verification-only. Unknown text gets provisional P3 requiring manual review; canonical payment key is `payments-gateway:payment_http_502` (a shared key does not imply equal severity or common root cause).
 - SLA: P0 60 min and P1 240 min continuous; P2 480 and P3 1440 business minutes, Mon–Fri [08:00,18:00), no holidays. Naive datetimes only (tz-aware rejected); `resolved_at` stops the clock and suppresses escalation; breach only when strictly past the deadline; escalation starts at 75% and persists after breach; `remaining_minutes` may go negative; evaluation never mutates state or notifies.
 - Hexagonal layout (ADR-003, ADR-004): pure rules in `src/domain/`, `IncidentService` in `src/application/services.py` (triage and `get_active_incidents_summary`), `IncidentRepositoryPort` in `src/application/ports.py` (5 persistence operations, structural conformance), inbound REST/CLI in `src/adapters/inbound/` (no DB drivers or concrete repository imports; use `src.adapters.outbound.factory`), repository in `src/adapters/outbound/` implementing that port (old paths are shims). Hierarchical `ruff.toml` files refine the per-layer bans, including `src/adapters/outbound/ruff.toml` for SQLite. H001 is stateless (no DB calls); H002 reads active incidents via `SQLiteIncidentRepository` with an `INNER JOIN` and `(component, status)` index. `DATABASE_URL` defaults to `sqlite:///:memory:` and is resolved only in `factory.py`; tests point it to an isolated file per case. A future MCP adapter must call the service, not duplicate rules.
-- GenAI appears only in the workflow/prompt documents, never at runtime; don't add LLM dependencies to `src/`.
+- H005 autoriza inferencia exclusivamente en outbound detrás de TriageClassifierPort (ADR-007); dominio y aplicación permanecen sin SDK de inferencia.
 
 ## Deliverables
 - `CONTEXT_LOG.md`, `PROMPT_*.md`, `docs/adr/002-calculo-sla-horario-habil.md`, and `evidencias/` are graded records of real runs and model comparisons. Preserve them rather than overwriting snapshots to match new code; when reporting results, distinguish expected values from commands actually executed. `specs/001-triage-endpoint-manual.md` is the H001 acceptance source and `specs/002-active-incidents-summary/spec.md` is the H002 source.
@@ -38,3 +38,16 @@
 - Verificación: `uv run pytest -v`, `uv run ruff check src/`, `docker compose config -q`. Nuevos escenarios en test_spec_003_lifecycle_sla.py y test_spec_004_runtime_health.py. Evidencias en `evidencias/h003-h004/`; informe raíz `SDD_LOG.md`.
 - CLI: `create --title ... --raw-text ... [--incident-id ... --created-at ... --status ...]`, `sla --incident-id ... [--reference-time ...]`, `health`. Para persistir entre comandos, establecer DATABASE_URL=sqlite:///incidentops.db.
 - PostgreSQL y contenedores verificados realmente el 2026-11-24: evidencia runtime-real.txt, postgres-parity-real.txt y containers-healthy.txt. Scripts repetibles en scripts/.
+
+## H005 — Triaje agéntico (2026-11-30)
+- Constitución 2.1.1. Clasificador puro en domain/triage_classifier.py, puerto en aplicación,
+  LangGraphTriageAgent en outbound. strategy por defecto heuristic para contratos antiguos;
+  composición nueva langgraph_agent o heuristic_fallback y triage_strategy al registrar.
+- La búsqueda de contexto incluye resueltos, limit=3 y min_similarity=0.45. Fallos de
+  recuperación no abortan inferencia. Sin clave/error/timeout/salida inválida: reglas.
+- REST, CLI y MCP usan la factory compartida. Modelos y memoria son inyectables.
+- Suite offline: uv run pytest -v y uv run ruff check src/. Evidencias nuevas h005.
+- Verificación MCP real: uv run python -m scripts.verify_triage_live --env-file /ruta/.env.
+  Sin clave: añadir --fallback-only. No confundir este último con inferencia Gemini real.
+- OpenCode 2 usa mcp.servers; npx --yes @opencode/cli permite ejecutarlo sin instalación global.
+- TRIAGE_AGENT_LOG.md registra resultados reales y restricciones de la ejecución.

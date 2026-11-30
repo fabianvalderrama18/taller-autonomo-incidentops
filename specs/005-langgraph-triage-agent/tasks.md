@@ -1,0 +1,11 @@
+# Tareas H005
+- [x] Revisar Roadmap y ADR aceptado antes de modificar la Constitución.
+- [x] Aclarar contrato y revisar consistencia de especificación/plan.
+- [x] Extender dominio, puerto y servicio.
+- [x] Implementar grafo y composición compartida.
+- [x] Actualizar esquemas y documentación MCP.
+- [x] Ejecutar BDD offline, regresiones y fronteras Ruff.
+- [x] Verificar contenedores, pgvector y MCP real; ejecutar seis casos en OpenCode sin clave.
+- [ ] Repetir casos 1–5 con Gemini real y verificar referencias del caso 5 (requiere GEMINI_API_KEY).
+- [x] Completar TRIAGE_AGENT_LOG.md con resultados reales y límite de credenciales.
+- [x] Publicar main y comprobar SHA remoto.

@@ -1,13 +1,26 @@
 """Casos de uso compartidos de IncidentOps (ADR-003, ADR-004)."""
 
+import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from src.application.ports import IncidentRepositoryPort
-from src.domain.models import Incident, IncidentStatus, SeverityLevel, TriageResult
+from src.application.ports import (
+    DuplicateDetectorPort,
+    TriageClassifierPort,
+    IncidentRepositoryPort,
+    IncidentSemanticSearchPort,
+)
+from src.domain.models import (
+    Incident,
+    IncidentStatus,
+    SeverityLevel,
+    SimilarIncidentMatch,
+    TriageResult,
+)
 from src.domain.sla_calculator import evaluate_sla_status, normalize_datetime
 from src.domain.triage_rules import classify_incident_report
+from src.domain.triage_classifier import RuleBasedTriageClassifier, valid_triage
 
 
 class ValidationError(ValueError):
@@ -47,15 +60,32 @@ class IncidentAlreadyExistsError(ValueError):
 class IncidentService:
     """Orquesta triaje y resumen sin persistencia propia ni reglas de negocio."""
 
-    def __init__(self, repository: IncidentRepositoryPort | None = None) -> None:
+    def __init__(
+        self,
+        repository: IncidentRepositoryPort | None = None,
+        semantic_store: IncidentSemanticSearchPort | None = None,
+        duplicate_detector: DuplicateDetectorPort | None = None,
+        triage_classifier: TriageClassifierPort | None = None,
+    ) -> None:
         self._repository = repository
+        self._semantic_store = semantic_store
+        self._duplicate_detector = duplicate_detector
+        self._triage_classifier = triage_classifier
 
     def triage_incident(self, incident_id: str, raw_text: str) -> TriageResult:
-        if not incident_id or not incident_id.strip():
+        if not isinstance(incident_id, str) or not incident_id.strip():
             raise ValidationError("incident_id no puede estar vacío")
-        if not raw_text or not raw_text.strip():
+        if not isinstance(raw_text, str) or not raw_text.strip():
             raise ValidationError("raw_text no puede estar vacío")
-        return classify_incident_report(incident_id, raw_text)
+        if self._triage_classifier is None:
+            return classify_incident_report(incident_id, raw_text)
+        try:
+            result = self._triage_classifier.classify(incident_id, raw_text)
+            if valid_triage(result, incident_id):
+                return result
+        except Exception:
+            pass
+        return RuleBasedTriageClassifier().classify(incident_id, raw_text)
 
     def get_active_incidents_summary(
         self,
@@ -105,7 +135,7 @@ class IncidentService:
         created_at: datetime | None = None,
         status: str = "OPEN",
     ) -> dict:
-        if not title or not title.strip():
+        if not isinstance(title, str) or not title.strip():
             raise ValidationError("title no puede estar vacío")
         if status not in ("OPEN", "IN_PROGRESS", "ESCALATION_REQUIRED", "RESOLVED"):
             raise ValidationError("status no válido")
@@ -118,9 +148,19 @@ class IncidentService:
         if self._repository.get_incident(identifier) is not None:
             raise IncidentAlreadyExistsError("incident_id ya registrado")
         instant = normalize_datetime(created_at or datetime.now(timezone.utc))
-        duplicates = self._repository.find_open_duplicates(
-            classification.duplicate_group_key, identifier
-        )
+        if self._duplicate_detector is None:
+            duplicates = self._repository.find_open_duplicates(
+                classification.duplicate_group_key, identifier
+            )
+            duplicate_ids = [item.incident_id for item in duplicates]
+        else:
+            detection = self._duplicate_detector.detect_open_duplicates(
+                identifier,
+                title.strip(),
+                raw_text,
+                classification.duplicate_group_key,
+            )
+            duplicate_ids = list(detection.duplicate_of)
         incident = Incident(
             identifier,
             title.strip(),
@@ -132,12 +172,41 @@ class IncidentService:
             duplicate_group_key=classification.duplicate_group_key,
         )
         self._repository.save_incident(incident)
+        if self._semantic_store is not None:
+            try:
+                self._semantic_store.index_incident(
+                    identifier,
+                    incident.title,
+                    raw_text,
+                    incident.component,
+                    incident.status,
+                )
+            except Exception as exc:
+                print(
+                    f"Aviso: no se pudo indexar {identifier} en el store semántico: {exc}",
+                    file=sys.stderr,
+                )
         return {
             **asdict(classification),
             **asdict(incident),
-            "is_duplicate": bool(duplicates),
-            "duplicate_of": sorted(item.incident_id for item in duplicates),
+            "triage_strategy": classification.strategy,
+            "is_duplicate": bool(duplicate_ids),
+            "duplicate_of": sorted(duplicate_ids),
         }
+
+    def search_similar_incidents(
+        self, query: str, limit: int = 5, only_open: bool = True
+    ) -> list[SimilarIncidentMatch]:
+        """Consulta el store semántico inyectado, sin persistir ni mutar estado."""
+        if not query or not query.strip():
+            raise ValidationError("query no puede estar vacía")
+        if limit <= 0:
+            raise ValidationError("limit debe ser mayor que cero")
+        if self._semantic_store is None:
+            raise ValidationError("Store semántico no configurado")
+        return self._semantic_store.search_similar(
+            query.strip(), limit=limit, only_open=only_open
+        )
 
     def evaluate_incident_sla(
         self, incident_id: str, reference_time: datetime | None = None

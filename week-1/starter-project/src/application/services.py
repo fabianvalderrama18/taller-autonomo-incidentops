@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from src.application.ports import (
     DuplicateDetectorPort,
+    TriageClassifierPort,
     IncidentRepositoryPort,
     IncidentSemanticSearchPort,
 )
@@ -19,6 +20,7 @@ from src.domain.models import (
 )
 from src.domain.sla_calculator import evaluate_sla_status, normalize_datetime
 from src.domain.triage_rules import classify_incident_report
+from src.domain.triage_classifier import RuleBasedTriageClassifier, valid_triage
 
 
 class ValidationError(ValueError):
@@ -63,17 +65,27 @@ class IncidentService:
         repository: IncidentRepositoryPort | None = None,
         semantic_store: IncidentSemanticSearchPort | None = None,
         duplicate_detector: DuplicateDetectorPort | None = None,
+        triage_classifier: TriageClassifierPort | None = None,
     ) -> None:
         self._repository = repository
         self._semantic_store = semantic_store
         self._duplicate_detector = duplicate_detector
+        self._triage_classifier = triage_classifier
 
     def triage_incident(self, incident_id: str, raw_text: str) -> TriageResult:
-        if not incident_id or not incident_id.strip():
+        if not isinstance(incident_id, str) or not incident_id.strip():
             raise ValidationError("incident_id no puede estar vacío")
-        if not raw_text or not raw_text.strip():
+        if not isinstance(raw_text, str) or not raw_text.strip():
             raise ValidationError("raw_text no puede estar vacío")
-        return classify_incident_report(incident_id, raw_text)
+        if self._triage_classifier is None:
+            return classify_incident_report(incident_id, raw_text)
+        try:
+            result = self._triage_classifier.classify(incident_id, raw_text)
+            if valid_triage(result, incident_id):
+                return result
+        except Exception:
+            pass
+        return RuleBasedTriageClassifier().classify(incident_id, raw_text)
 
     def get_active_incidents_summary(
         self,
@@ -123,7 +135,7 @@ class IncidentService:
         created_at: datetime | None = None,
         status: str = "OPEN",
     ) -> dict:
-        if not title or not title.strip():
+        if not isinstance(title, str) or not title.strip():
             raise ValidationError("title no puede estar vacío")
         if status not in ("OPEN", "IN_PROGRESS", "ESCALATION_REQUIRED", "RESOLVED"):
             raise ValidationError("status no válido")
@@ -177,6 +189,7 @@ class IncidentService:
         return {
             **asdict(classification),
             **asdict(incident),
+            "triage_strategy": classification.strategy,
             "is_duplicate": bool(duplicate_ids),
             "duplicate_of": sorted(duplicate_ids),
         }

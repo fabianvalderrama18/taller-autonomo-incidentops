@@ -7,7 +7,7 @@ from typing import Any, TypedDict
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, Field  # noqa: TID251 - esquema interno del adaptador, no de entrega
+from pydantic import BaseModel, Field
 
 from src.application.ports import IncidentRepositoryPort, IncidentSemanticSearchPort
 from src.domain.models import DuplicateDetectionResult, Incident, SimilarIncidentMatch

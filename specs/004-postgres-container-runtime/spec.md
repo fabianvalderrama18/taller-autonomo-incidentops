@@ -5,6 +5,8 @@ Estado: contrato definido antes de implementación.
 ## Contrato y clarificaciones
 GET /health y CLI health ejecutan SELECT 1: 200 y {"status":"ok","database":"connected"}; fallo 503 y {"status":"error","database":"unavailable"}, CLI 1. PostgreSQL por postgresql://; SQLite por sqlite:/// o ausencia (:memory:). URL desconocida se rechaza. RNF: connect_timeout=3 segundos, SQL parametrizado, sin ORM, conexiones cerradas por operación; memoria SQLite compartida durante vida de la app. Python 3.12-slim, uv frozen, db postgres:16-alpine, volumen, pg_isready, depends_on service_healthy y healthcheck HTTP.
 
+Actualización posterior (H005): la imagen del servicio `db` se migró a `pgvector/pgvector:pg16`, se publicó `5432:5432` para conectar también el MCP local y el servicio `api` recibe `GEMINI_API_KEY`, `GEMINI_MODEL` y `GEMINI_EMBEDDING_MODEL` desde `.env`. El contrato de salud y persistencia de este hito no cambia.
+
 ## Escenarios BDD
 
 ### salud_operativa

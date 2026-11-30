@@ -116,7 +116,7 @@ semántico. Toda revisión DEBE comprobar `uv run ruff check src/` y
 `uv run pytest -v` antes de aprobar cambios en `src/`. La complejidad adicional DEBE
 justificarse mediante ADR.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-28
+**Version**: 2.1.1 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-30
 
 ## Enmienda H003/H004 (ADR-005 y ADR-006)
 
@@ -132,3 +132,13 @@ la línea base determinista y el respaldo automático detrás de `TriageClassifi
 La decisión reemplaza parcialmente la prohibición de inferencia en tiempo de ejecución de
 ADR-003 y el Artículo I.4 de `docs/constitution.md`, sin alterar los hitos cerrados ni la
 pureza del dominio. El número 007 se asigna porque 005 y 006 ya están ocupados.
+
+### Precisión de aceptación H005 — 2026-11-30
+
+El agente consulta hasta tres antecedentes, abiertos o resueltos, con similitud mínima
+0.45. Una búsqueda vacía o fallida no impide clasificar. Ante falta de credenciales,
+error, timeout o salida inválida se devuelve el resultado determinista con
+`heuristic_fallback`. Las pruebas del agente usan dobles sin red ni Docker.
+Los SDK de MCP, LangGraph, LangChain, Google y pgvector se prohíben en dominio y
+aplicación; Pydantic se permite en outbound exclusivamente para contratos de salida
+estructurada del proveedor. La prueba en vivo se documenta separada de la suite offline.

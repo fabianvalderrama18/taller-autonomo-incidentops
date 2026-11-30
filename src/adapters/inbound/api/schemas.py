@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.domain.models import IncidentStatus, SeverityLevel
 
@@ -22,6 +22,8 @@ class TriageResponse(BaseModel):
     recommended_team: str
     duplicate_group_key: str
     consistency_ratio: float
+    strategy: str = "heuristic"
+    similar_incident_ids: list[str] = Field(default_factory=list)
 
 
 class ActiveIncidentItem(BaseModel):
@@ -53,6 +55,7 @@ class CreateIncidentRequest(BaseModel):
 
 
 class IncidentCreatedResponse(TriageResponse):
+    triage_strategy: str = "heuristic"
     title: str
     status: IncidentStatus
     created_at: datetime

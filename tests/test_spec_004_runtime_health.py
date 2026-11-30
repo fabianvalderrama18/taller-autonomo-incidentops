@@ -61,11 +61,15 @@ def test_bdd_runtime_reproducible():
     root = Path(__file__).resolve().parents[1]
     compose = (root / "docker-compose.yml").read_text()
     for expected in [
-        "postgres:16-alpine",
+        "pgvector/pgvector:pg16",
+        "5432:5432",
         "service_healthy",
         "pg_isready",
         "/health",
         "incidentops-data:/var/lib/postgresql/data",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_EMBEDDING_MODEL",
     ]:
         assert expected in compose
     dockerfile = (root / "Dockerfile").read_text()

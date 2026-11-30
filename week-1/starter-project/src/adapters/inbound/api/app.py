@@ -20,9 +20,10 @@ from src.adapters.inbound.reference_time import (
     parse_reference_time,
     parse_lifecycle_time,
 )
-from src.adapters.outbound.factory import create_incident_repository, repository_scope
+from src.adapters.outbound.factory import (
+    create_incident_repository, repository_scope, create_incident_service, create_triage_service,
+)
 from src.application.services import (
-    IncidentService,
     ValidationError,
     IncidentNotFoundError,
     IncidentAlreadyExistsError,
@@ -49,12 +50,11 @@ def create_app() -> FastAPI:
             if os.getenv("DATABASE_URL", "sqlite:///:memory:") == "sqlite:///:memory:":
                 if memory_repository is None:
                     memory_repository = create_incident_repository()
-                yield IncidentService(memory_repository)
+                yield create_incident_service(memory_repository)
             else:
                 with repository_scope() as repository:
-                    yield IncidentService(repository)
+                    yield create_incident_service(repository)
 
-    triage_service = IncidentService()
 
     async def input_error_handler(_request: Request, exc: Exception) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
@@ -74,7 +74,7 @@ def create_app() -> FastAPI:
         "/api/v1/incidents/triage", response_model=TriageResponse, status_code=200
     )
     def triage(payload: TriageRequest) -> TriageResponse:
-        result = triage_service.triage_incident(payload.incident_id, payload.raw_text)
+        result = create_triage_service().triage_incident(payload.incident_id, payload.raw_text)
         return TriageResponse.model_validate(result)
 
     @app.get(

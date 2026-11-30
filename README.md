@@ -47,3 +47,30 @@ Sin DATABASE_URL se usa SQLite efímero en memoria. Compose usa PostgreSQL dedic
 La contraseña de Compose es para desarrollo local; definir POSTGRES_PASSWORD en otro entorno.
 `docker compose -p incidentops-taller down` detiene los servicios conservando el volumen.
 Las limitaciones de concurrencia están declaradas en la bitácora; no se promete deduplicación transaccional global.
+
+
+## Semana 3 — H005: triaje agéntico
+
+La entrega actual se ejecuta desde esta raíz, con Python 3.11 o posterior. La copia
+`week-1/starter-project/` conserva la organización de trabajo del taller.
+
+```bash
+uv sync --frozen
+uv run pytest -v
+uv run ruff check src/
+cp .env.example .env  # completar GEMINI_API_KEY localmente
+set -a; source .env; set +a
+docker compose -p incidentops-week3 up --build -d
+npx --yes @opencode/cli
+```
+
+`opencode.json` configura MCP stdio con variables de entorno, sin secretos. En
+OpenCode 2 se comprueba la conexión con `/mcps` o `opencode mcp list` desde la raíz.
+El clasificador usa historial abierto/resuelto, hasta tres referencias. Sin Gemini
+la aplicación responde con `heuristic_fallback`. Los campos nuevos son `strategy`,
+`similar_incident_ids` y, al registrar, `triage_strategy`.
+
+La prueba repetible `uv run python -m scripts.verify_triage_live --env-file /ruta/.env`
+recorre los seis casos por MCP. `--fallback-only` verifica exclusivamente el respaldo.
+`TRIAGE_AGENT_LOG.md` distingue las pruebas offline de las ejecuciones reales.
+El `.env` y las bases locales nunca se incluyen en Git.

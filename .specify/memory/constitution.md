@@ -1,18 +1,22 @@
 <!--
 SYNC IMPACT REPORT
-Version change: 1.0.0 → 1.1.0 → 1.2.0
+Version change: 1.0.0 → 1.1.0 → 1.2.0 → 2.0.0 → 2.1.0
 Modified principles:
   - "Núcleo determinista único": ampliado con reglas verificables de triaje y SLA.
   - "Arquitectura Hexagonal": renombrado a "Arquitectura Hexagonal estricta"; se
     explicita ports.py, services.py, factory y DATABASE_URL.
   - v1.2.0: "Paridad de adaptadores primarios" generaliza el caso de uso compartido
     más allá de `triage_incident`; "Fronteras y decisiones registradas" añade ADR-004.
+  - v2.1.0: se añade el principio VI y el motor de reglas pasa a ser línea base y
+    fallback determinista tras `TriageClassifierPort` (ADR-007).
 Added sections:
   - III. Paridad de adaptadores primarios
   - IV. Gobernanza tecnológica y dependencias
   - V. Verificación obligatoria
+  - VI. Clasificación asistida con respaldo determinista
   - Fronteras y decisiones registradas
   - Flujo de trabajo y calidad
+  - Enmienda H005 (ADR-007)
 Removed sections: ninguna
 Follow-up TODOs: ninguno
 Nota: el scaffold previo de Spec Kit contenía solo marcadores de plantilla, sin
@@ -78,6 +82,10 @@ archivos `ruff.toml` jerárquicos por capa. Los requisitos se especifican en BDD
 `Given / When / Then`, se mapean 1:1 a funciones `test_bdd_*` y se ejecutan con
 `uv run pytest -v`. Las violaciones de frontera NO DEBEN silenciarse con `noqa`.
 
+### VI. Clasificación asistida con respaldo determinista
+
+La propuesta de severidad, componente, equipo y clave de correlación puede delegarse a un agente ubicado en `src/adapters/outbound/` mediante `TriageClassifierPort`, con referencias de incidentes similares. El dominio NO DEBE importar el puerto ni SDK de inferencia: `RuleBasedTriageClassifier` conserva la política determinista como línea base y se usa como fallback automático cuando la propuesta no es aceptable o el agente no está disponible. `IncidentService` valida toda propuesta contra las reglas de dominio antes de publicarla y mantiene un mismo resultado observable en REST, CLI y MCP. La inferencia no sustituye las reglas de SLA ni reescribe las evidencias de los hitos anteriores.
+
 ## Fronteras y decisiones registradas
 
  Las decisiones estructurales se registran con la plantilla MADR en `docs/adr/`.
@@ -85,8 +93,10 @@ ADR-003 adopta la Arquitectura Hexagonal frente a capas acopladas a un único st
 ADR-001 fija SQLite3 estándar sin ORM; ADR-002 rige el cálculo de SLA en horario
 hábil; ADR-004 amplía `IncidentRepositoryPort` con operaciones de persistencia y
 devolución de entidades de dominio. Un cambio de regla de dominio, de puerto o de
-motor requiere ADR aceptado y la consiguiente actualización de esta constitución. La
-precedencia ante conflicto es Constitución > ADR > especificación > `AGENTS.md`.
+motor requiere ADR aceptado y la consiguiente actualización de esta constitución. ADR-007
+registra la clasificación asistida con fallback y reemplaza parcialmente la restricción de
+inferencia de ADR-003 y del Artículo I de la constitución histórica. La precedencia ante
+conflicto es Constitución > ADR > especificación > `AGENTS.md`.
 
 ## Flujo de trabajo y calidad
 
@@ -106,7 +116,7 @@ semántico. Toda revisión DEBE comprobar `uv run ruff check src/` y
 `uv run pytest -v` antes de aprobar cambios en `src/`. La complejidad adicional DEBE
 justificarse mediante ADR.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-24
+**Version**: 2.1.1 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-30
 
 ## Enmienda H003/H004 (ADR-005 y ADR-006)
 
@@ -114,3 +124,21 @@ H003 normaliza aware a America/Bogota y luego naive; naive representa Bogotá.
 El evaluador histórico y el contrato H002 conservan su validación estricta.
 El puerto busca duplicados por clave, estados abiertos y exclusión de ID.
 ADR-004 histórico se conserva; el ADR de persistencia solicitado como 004 es ADR-006.
+
+## Enmienda H005 (ADR-007)
+
+El motor de reglas de `src/domain/` deja de ser el único productor del triaje: pasa a ser
+la línea base determinista y el respaldo automático detrás de `TriageClassifierPort`.
+La decisión reemplaza parcialmente la prohibición de inferencia en tiempo de ejecución de
+ADR-003 y el Artículo I.4 de `docs/constitution.md`, sin alterar los hitos cerrados ni la
+pureza del dominio. El número 007 se asigna porque 005 y 006 ya están ocupados.
+
+### Precisión de aceptación H005 — 2026-11-30
+
+El agente consulta hasta tres antecedentes, abiertos o resueltos, con similitud mínima
+0.45. Una búsqueda vacía o fallida no impide clasificar. Ante falta de credenciales,
+error, timeout o salida inválida se devuelve el resultado determinista con
+`heuristic_fallback`. Las pruebas del agente usan dobles sin red ni Docker.
+Los SDK de MCP, LangGraph, LangChain, Google y pgvector se prohíben en dominio y
+aplicación; Pydantic se permite en outbound exclusivamente para contratos de salida
+estructurada del proveedor. La prueba en vivo se documenta separada de la suite offline.

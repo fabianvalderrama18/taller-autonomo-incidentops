@@ -24,7 +24,7 @@ def test_bdd_caida_critica_http_502_en_pasarela_de_pagos(client, canonical_repor
     assert body["component"] == "payments-gateway"
     assert body["recommended_team"] == "Backend-Core"
     assert body["duplicate_group_key"] == "payments-gateway:payment_http_502"
-    assert set(body) == {
+    assert set(body) >= {
         "incident_id",
         "severity",
         "component",

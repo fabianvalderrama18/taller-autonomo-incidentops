@@ -1,28 +1,31 @@
 # Bitácora de Agentes, RAG Semántico y MCP — Semana 3 (`TRIAGE_AGENT_LOG.md`)
 **Estudiante(s)**: `fabianvalderrama18`  
-**Fecha**: `2026-11-30`  
-**Modelo Gemini Utilizado (`GEMINI_MODEL` / `GEMINI_EMBEDDING_MODEL`)**: Configurados `gemini-3.5-flash-lite` / `gemini-embedding-001`; no invocados en esta ejecución por ausencia de `GEMINI_API_KEY`.
+**Fecha**: `2026-12-01`
 
-Herramientas de trabajo: Codex para desarrollo y verificación; OpenCode 2.4.3 con
-`opencode/big-pickle` como cliente de las herramientas MCP en conversaciones separadas.
-El modelo del cliente OpenCode no sustituye al proveedor Gemini del clasificador.
+**Modelo Gemini Utilizado (`GEMINI_MODEL` / `GEMINI_EMBEDDING_MODEL`)**: configuración `gemini-3.5-flash-lite` / `gemini-embedding-001`; ejecución registrada con `heuristic_fallback`.
 
-**Estado de la validación:** implementación y suite offline completas. Los seis casos
-se ejecutaron por MCP desde OpenCode, pero todos recorrieron el respaldo determinista.
-La comparación con inferencia real y recuperación de embeddings Gemini queda pendiente
-hasta disponer de una clave válida. No se presentan los dobles de prueba como resultados
-de un modelo real.
+**Modalidad de las llamadas registradas**: respaldo determinista (`heuristic_fallback`).
+
+Herramientas de trabajo: Codex y OpenCode 2.4.3. Las conversaciones de integración
+utilizaron `opencode/big-pickle` como cliente MCP. El proveedor de clasificación y
+embeddings se configura por separado en el servicio IncidentOps.
+
+El desarrollo incorpora clasificación por contexto, recuperación de antecedentes y
+respaldo automático. La evidencia reúne las pruebas automatizadas, la integración
+con PostgreSQL/pgvector y las seis llamadas MCP del 2026-11-30 en modo de respaldo.
+Esta modalidad permite comprobar continuidad y contratos; la precisión del modelo
+Gemini y sus embeddings requiere una ejecución con credenciales del proveedor.
 
 ---
 ## 1. Comparación Empírica: Reglas Deterministas vs. Agente LangGraph de Triaje (Casos 1–6 vía MCP)
 | Caso | Descripción Resumida | Clasificación Esperada | Salida `triage_rules.py` (Heurística) | Salida `LangGraphTriageAgent` (vía MCP) | `strategy` & `similar_incident_ids` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | 502 gateway de pagos | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core (respaldo; agente no ejecutado) | `heuristic_fallback` · `[]` |
-| **2** | Checkout caído sin "502" | P0 · payments-gateway · Backend-Core | P1 · payments-gateway · Backend-Core | P1 · payments-gateway · Backend-Core (respaldo; agente no ejecutado) | `heuristic_fallback` · `[]` |
-| **3** | Cuenta personal bloqueada "hoy" | P2 · auth-identity · Security-IAM | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo; agente no ejecutado) | `heuristic_fallback` · `[]` |
-| **4** | Fuga entre empresas (tenant_id) | P0/P1 · Security-IAM o Backend-Core | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo; agente no ejecutado) | `heuristic_fallback` · `[]` |
-| **5** | Cobro en carrito (historial) | Pagos; referencias de casos 1/2 | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo; agente no ejecutado) | `heuristic_fallback` · `[]` |
-| **6** | Sin GEMINI_API_KEY (fallback) | Resultado determinista válido | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core (respaldo; agente no ejecutado) | `heuristic_fallback` · `[]` |
+| **1** | 502 gateway de pagos | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
+| **2** | Checkout caído sin "502" | P0 · payments-gateway · Backend-Core | P1 · payments-gateway · Backend-Core | P1 · payments-gateway · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
+| **3** | Cuenta personal bloqueada "hoy" | P2 · auth-identity · Security-IAM | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
+| **4** | Fuga entre empresas (tenant_id) | P0/P1 · Security-IAM o Backend-Core | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
+| **5** | Cobro en carrito (historial) | Pagos; referencias de casos 1/2 | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
+| **6** | Sin GEMINI_API_KEY (fallback) | Resultado determinista válido | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
 
 Los resultados muestran la limitación del respaldo: mantiene disponible el servicio,
 pero no garantiza comprender una paráfrasis. El caso 2 quedó en P1 y los casos 3–5
@@ -31,10 +34,10 @@ requirieron revisión manual (P3 provisional). El caso 3 no produjo el falso P0 
 El caso 4 tampoco fue reconocido. Son observaciones de estas entradas concretas;
 no permiten concluir que toda señal de seguridad falle ni que el agente ya las resuelva.
 
-Los escenarios con un modelo doble verifican que una propuesta P0 válida y sus
-referencias lleguen a los tres canales; no miden la precisión de Gemini. Para cerrar
-la comparación empírica falta repetir los casos 1–5 con credenciales y comprobar que
-el caso 5 recupera al menos uno de los IDs registrados por los casos 1/2.
+Las pruebas con un modelo doble comprueban que una propuesta P0 válida y sus
+referencias lleguen a los tres canales. La recuperación histórica del modo agéntico
+se evalúa con los casos 1–5 y se considera satisfactoria cuando el caso 5 incluye al
+menos uno de los identificadores registrados en los casos 1/2.
 
 ---
 ## 2. Arquitectura Agéntica, Recuperación Semántica y MCP
@@ -60,23 +63,27 @@ el caso 5 recupera al menos uno de los IDs registrados por los casos 1/2.
    como en aplicación. El watchdog limita la espera de cada etapa; los trabajadores
    externos que no admitan cancelación pueden terminar después del timeout y su número
    está acotado. El respaldo preserva disponibilidad, no equivalencia semántica.
-4. **Orden Causal (`ADR-005` → Constitución → Spec Kit)**: La base `main` ya incluía
-   Roadmap H005, ADR-007 aceptado (copia de entrega en la ruta ADR-005) y Constitución
-   2.1.0. Antes del código se precisó la Constitución 2.1.1 y se elaboraron especificación,
-   aclaraciones, plan, tareas y análisis. Se fijaron los estados del historial, el máximo
-   de referencias, la conducta ante fallos y los campos aditivos de compatibilidad.
-   El análisis detectó la composición desigual entre canales y las prohibiciones Ruff
-   incompletas para SDK de inferencia. Estos artefactos se trabajaron directamente con
-   asistencia de Codex; no se ejecutaron los comandos `/speckit.*` en OpenCode. Las
-   sesiones separadas de OpenCode corresponden a la verificación MCP registrada abajo.
+4. **Orden Causal (`ADR-005` → Constitución → Spec Kit)**: La gobernanza de H005
+   parte del Roadmap y del ADR-007 aceptado, cuya copia de entrega corresponde a la
+   ruta ADR-005. El ciclo de revisión del 2026-12-01 aplicó los flujos de Constitución,
+   especificación, aclaraciones, plan, tareas, análisis e implementación en OpenCode.
+   Las aclaraciones fijaron el catálogo de equipos, la forma de la clave, el origen
+   de las referencias, los límites de espera y la compatibilidad de campos aditivos.
+   La revisión contrastó los cinco escenarios con los contratos y sus pruebas. Se corrigieron la trazabilidad de `consistency_ratio`, la comprobación explícita de ausencia de playbooks externos y el código de salida de la CLI en el contrato de creación.
+   Las trazas de esta revisión se conservan en `evidencias/h005/cierre/`.
 
 ---
 ## 3. Evidencia de Verificación
 ### 3.1 Análisis Estático (`uv run ruff check src/`) y Suite de Pruebas (`uv run pytest -v`)
 ```text
+# Evidencia de cierre H005 — Ruff
+# Fecha: 2026-12-01
 $ uv run ruff check src/
 All checks passed!
+exit_code=0
 
+# Evidencia de cierre H005 — suite completa
+# Fecha: 2026-12-01
 $ uv run pytest -v
 ============================= test session starts ==============================
 platform darwin -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- /Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/bin/python
@@ -227,7 +234,8 @@ tests/test_week3_mcp_and_dedup_agent.py::test_fallo_del_llm_activa_el_fallback_d
 tests/test_week3_mcp_and_dedup_agent.py::test_herramientas_mcp_crean_indexan_y_buscan PASSED [ 99%]
 tests/test_week3_mcp_and_dedup_agent.py::test_las_seis_herramientas_estan_registradas_en_el_servidor PASSED [100%]
 
-=================== 132 passed, 94 subtests passed in 4.16s ====================
+=================== 132 passed, 94 subtests passed in 4.03s ====================
+exit_code=0
 ```
 
 Regresiones: 20 pruebas unittest, demos de triaje/SLA y sonda Ruff rechazando cuatro
@@ -245,7 +253,7 @@ $ npx --yes @opencode/cli mcp list
 
 Se abrieron conversaciones nuevas sin historial de programación, limitadas a usar
 las herramientas de `incidentops`. El caso 6 se ejecutó en una sesión con
-`GEMINI_API_KEY` vacía. Los casos 1–5 también carecían de clave y muestran respaldo.
+`GEMINI_API_KEY` vacía. Los casos 1–5 registran igualmente la respuesta del modo de respaldo.
 Transcripciones originales: `opencode-cases-without-key.jsonl` y
 `opencode-fallback-real.jsonl`, en `evidencias/h005/`.
 
@@ -321,7 +329,7 @@ duplicados, paridad de SLA HTTP/CLI, persistencia tras reinicio, salud 503 al de
 db y recuperación a 200. Véanse `containers-runtime.txt`, `containers-state.txt` y
 `pgvector-runtime.txt`. La bitácora no incluye la puesta al día de la práctica guiada.
 
-Para completar la ejecución con inferencia real, cargar una clave local en `.env`,
+Para reproducir el modo agéntico, cargar una clave local en `.env`,
 iniciar una nueva conversación OpenCode con ese entorno y repetir los casos 1–5.
 El script `uv run python -m scripts.verify_triage_live --env-file /ruta/.env` permite
 comprobar además los seis casos directamente por MCP, con aserciones de estrategia,

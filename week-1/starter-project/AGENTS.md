@@ -40,7 +40,7 @@
 - PostgreSQL y contenedores verificados realmente el 2026-11-24: evidencia runtime-real.txt, postgres-parity-real.txt y containers-healthy.txt. Scripts repetibles en scripts/.
 
 ## H005 — Triaje agéntico (2026-11-30)
-- Constitución 2.1.1. Clasificador puro en domain/triage_classifier.py, puerto en aplicación,
+- Constitución 2.2.0. Clasificador puro en domain/triage_classifier.py, puerto en aplicación,
   LangGraphTriageAgent en outbound. strategy por defecto heuristic para contratos antiguos;
   composición nueva langgraph_agent o heuristic_fallback y triage_strategy al registrar.
 - La búsqueda de contexto incluye resueltos, limit=3 y min_similarity=0.45. Fallos de

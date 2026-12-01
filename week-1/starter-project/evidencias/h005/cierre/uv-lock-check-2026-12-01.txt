@@ -1,0 +1,5 @@
+# Evidencia de cierre H005 — verificación de uv.lock
+# Fecha: 2026-12-01
+$ uv lock --check
+Resolved 84 packages in 10ms
+exit_code=0

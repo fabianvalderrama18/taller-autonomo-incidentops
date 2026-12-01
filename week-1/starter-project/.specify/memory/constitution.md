@@ -1,6 +1,6 @@
 <!--
 SYNC IMPACT REPORT
-Version change: 1.0.0 → 1.1.0 → 1.2.0 → 2.0.0 → 2.1.0
+Version change: 1.0.0 → 1.1.0 → 1.2.0 → 2.0.0 → 2.1.0 → 2.1.1 → 2.2.0
 Modified principles:
   - "Núcleo determinista único": ampliado con reglas verificables de triaje y SLA.
   - "Arquitectura Hexagonal": renombrado a "Arquitectura Hexagonal estricta"; se
@@ -9,6 +9,10 @@ Modified principles:
     más allá de `triage_incident`; "Fronteras y decisiones registradas" añade ADR-004.
   - v2.1.0: se añade el principio VI y el motor de reglas pasa a ser línea base y
     fallback determinista tras `TriageClassifierPort` (ADR-007).
+  - v2.1.1: se precisa la aceptación H005 y se prohíben los SDK de inferencia en
+    dominio y aplicación.
+  - v2.2.0: el principio V exige pruebas offline del agente sin red ni Docker; el
+    principio VI fija la memoria de contexto en tres antecedentes como máximo.
 Added sections:
   - III. Paridad de adaptadores primarios
   - IV. Gobernanza tecnológica y dependencias
@@ -16,11 +20,15 @@ Added sections:
   - VI. Clasificación asistida con respaldo determinista
   - Fronteras y decisiones registradas
   - Flujo de trabajo y calidad
+  - Enmienda H003/H004 (ADR-005 y ADR-006)
   - Enmienda H005 (ADR-007)
+  - Revisión de cierre H005
 Removed sections: ninguna
 Follow-up TODOs: ninguno
 Nota: el scaffold previo de Spec Kit contenía solo marcadores de plantilla, sin
-valores propios del proyecto que fuera necesario conservar.
+valores propios del proyecto que fuera necesario conservar. La revisión de cierre se
+registra después de la implementación de H005 y no acredita antecedencia sobre el
+código del hito.
 -->
 
 # IncidentOps Constitution
@@ -81,10 +89,13 @@ verifican con `uv run ruff check src/`, usando TID251 `banned-api` y TID252
 archivos `ruff.toml` jerárquicos por capa. Los requisitos se especifican en BDD
 `Given / When / Then`, se mapean 1:1 a funciones `test_bdd_*` y se ejecutan con
 `uv run pytest -v`. Las violaciones de frontera NO DEBEN silenciarse con `noqa`.
+Las pruebas de H005 DEBEN ejecutarse offline con dobles de almacenamiento y modelo,
+sin red ni Docker; una comprobación contra el proveedor real se documenta por separado
+y el cliente conversacional NO DEBE presentarse como sustituto de esa prueba.
 
 ### VI. Clasificación asistida con respaldo determinista
 
-La propuesta de severidad, componente, equipo y clave de correlación puede delegarse a un agente ubicado en `src/adapters/outbound/` mediante `TriageClassifierPort`, con referencias de incidentes similares. El dominio NO DEBE importar el puerto ni SDK de inferencia: `RuleBasedTriageClassifier` conserva la política determinista como línea base y se usa como fallback automático cuando la propuesta no es aceptable o el agente no está disponible. `IncidentService` valida toda propuesta contra las reglas de dominio antes de publicarla y mantiene un mismo resultado observable en REST, CLI y MCP. La inferencia no sustituye las reglas de SLA ni reescribe las evidencias de los hitos anteriores.
+La propuesta de severidad, componente, equipo y clave de correlación puede delegarse a un agente ubicado en `src/adapters/outbound/` mediante `TriageClassifierPort`, con referencias de incidentes similares. El dominio NO DEBE importar el puerto ni SDK de inferencia: `RuleBasedTriageClassifier` conserva la política determinista como línea base y se usa como fallback automático cuando la propuesta no es aceptable o el agente no está disponible. `IncidentService` valida toda propuesta contra las reglas de dominio antes de publicarla y mantiene un mismo resultado observable en REST, CLI y MCP. La memoria de contexto se limita a tres incidentes abiertos o resueltos, recuperados con similitud mínima 0.45; una búsqueda vacía o fallida no impide clasificar y una referencia similar no constituye prueba de duplicidad. La inferencia no sustituye las reglas de SLA ni reescribe las evidencias de los hitos anteriores.
 
 ## Fronteras y decisiones registradas
 
@@ -116,7 +127,7 @@ semántico. Toda revisión DEBE comprobar `uv run ruff check src/` y
 `uv run pytest -v` antes de aprobar cambios en `src/`. La complejidad adicional DEBE
 justificarse mediante ADR.
 
-**Version**: 2.1.1 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-30
+**Version**: 2.2.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-01
 
 ## Enmienda H003/H004 (ADR-005 y ADR-006)
 
@@ -142,3 +153,37 @@ error, timeout o salida inválida se devuelve el resultado determinista con
 Los SDK de MCP, LangGraph, LangChain, Google y pgvector se prohíben en dominio y
 aplicación; Pydantic se permite en outbound exclusivamente para contratos de salida
 estructurada del proveedor. La prueba en vivo se documenta separada de la suite offline.
+
+## Revisión de cierre H005
+
+Esta revisión consolida el estado aceptado de H005 una vez implementado y verificado
+offline. Conserva los antecedentes anteriores y se registra como cierre posterior: su
+fecha NO DEBE leerse como antecedencia sobre el código del hito.
+
+- ADR-007 «Agente de triaje LangGraph con respaldo determinista» está Aceptado desde
+  2026-11-28 y es el registro canónico. La copia de entrega solicitada como ADR-005 vive
+  en `docs/adr/005-agente-triaje-langgraph-con-fallback.md`; no reemplaza al ADR-005 de
+  ciclo de vida y tiempo ni al ADR-006 de persistencia.
+- Se conserva el contrato de ADR-005: los duplicados se buscan solo por clave en estados
+  abiertos, excluyendo el propio ID; los instantes aware se convierten a America/Bogota y
+  se almacenan naive, donde naive significa hora de Bogotá. El evaluador histórico y el
+  contrato de entrada de H002 mantienen su validación estricta. H005 no altera ese
+  contrato ni la detección de duplicados.
+- Dominio puro: `RuleBasedTriageClassifier` y la validación de propuestas permanecen en
+  `src/domain/` sin importar el puerto, LangGraph, LangChain, Google ni pgvector.
+- Puerto: `TriageClassifierPort` se declara en `src/application/ports.py` como `Protocol`
+  estructural y devuelve entidades de dominio.
+- Adaptador: `LangGraphTriageAgent` y los SDK de inferencia viven solo en
+  `src/adapters/outbound/`; Pydantic se admite allí únicamente para la salida
+  estructurada del proveedor.
+- Respaldo: sin credenciales, con error, timeout o propuesta inválida, el servicio
+  devuelve el resultado determinista y lo señala como `heuristic_fallback`. REST, CLI y
+  MCP comparten la composición de la factory y el mismo resultado observable.
+- Memoria de contexto: máximo tres incidentes, abiertos o resueltos, con similitud
+  mínima 0.45. Los identificadores provienen de la recuperación y no del modelo; una
+  búsqueda vacía o fallida no impide clasificar y una referencia similar no prueba
+  duplicidad.
+- Pruebas offline: los escenarios del agente usan dobles de almacenamiento y modelo, sin
+  red ni Docker. La verificación registrada en `evidencias/h005/` reporta 132 pruebas y
+  94 subtests aprobados y `uv run ruff check src/` sin hallazgos. La comparación con
+  Gemini real sigue pendiente y el cliente conversacional no la sustituye.

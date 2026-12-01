@@ -26,7 +26,7 @@ reportes parafraseados consultando el historial de incidentes y responder aunque
   `strategy` vale `heuristic` por defecto, `similar_incident_ids` inicia como tupla vacía y
   las aserciones antiguas se mantienen.
 - Q: ¿Qué verificación se considera cerrada en esta revisión? → A: la suite offline con
-  dobles; la validación con Gemini real queda pendiente y no se marca completa.
+  dobles, complementada por seis casos de integración real por MCP/OpenCode, embeddings Gemini y respaldo sin clave.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -225,8 +225,8 @@ comparar clasificación, estrategia y referencias.
   similitud semántica y no exige un formato específico de reporte.
 - Los equipos válidos son `Backend-Core`, `Security-IAM`, `Data-DBA` y `Platform-SRE`, y los
   componentes válidos son los definidos en el dominio.
-- La validación con el proveedor real de inferencia es una dependencia externa pendiente;
-  la suite offline con dobles es la verificación exigible en esta revisión.
+- La validación con el proveedor real se documenta separada de la suite offline;
+  ambas fueron verificadas en el cierre del 2026-12-01.
 - Las evidencias de hitos anteriores se preservan y no se reescriben para reflejar H005.
 
 ## Anexo: contratos observables por canal

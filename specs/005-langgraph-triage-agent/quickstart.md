@@ -7,8 +7,7 @@ resultados. Ejecutar desde la raíz del repositorio.
 
 - `uv lock && uv sync` con el entorno ya resuelto en `uv.lock`.
 - Sin red, sin Docker y sin credenciales para la suite offline.
-- Las pruebas con proveedor real quedan pendientes por ausencia de `GEMINI_API_KEY`; no se
-  marcan como completadas.
+- Para reproducir la integración real, configurar `GEMINI_API_KEY` localmente; no subir `.env`.
 
 ## 1. Fronteras hexagonales
 
@@ -61,6 +60,19 @@ de dependencias en `evidencias/h005/cierre/uv-lock-check-2026-12-01.txt`.
 
 ## 5. Verificación con el proveedor real
 
-La ejecución contra Gemini real y embeddings requiere credenciales y se documenta aparte.
-Los seis casos ejecutados por MCP en OpenCode devolvieron `heuristic_fallback`; eso prueba
-continuidad, no calidad semántica del modelo. No presentar dobles como inferencia real.
+Verificada el 2026-12-01: casos 1–5 con Gemini por MCP/OpenCode y caso 6 en un proceso
+sin clave. El caso 4 tuvo una primera respuesta de respaldo y un reintento P0 con
+Gemini; ambas se conservan. El caso 5 recuperó un incidente registrado en el caso 2.
+También se comprobaron embeddings de 768 dimensiones en pgvector y triaje HTTP en
+contenedor con `langgraph_agent`.
+
+```bash
+set -a; source .env; set +a
+npx --yes @opencode/cli
+# Abrir una conversación nueva y ejecutar los seis casos de TRIAGE_AGENT_LOG.md.
+uv run python -m scripts.verify_triage_live --env-file .env
+```
+
+Resultados y transcripciones: `TRIAGE_AGENT_LOG.md` y `evidencias/h005/cierre/`.
+La integración depende de la disponibilidad y cuota del proveedor; la suite offline
+conserva su independencia de red y Docker.

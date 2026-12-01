@@ -1,0 +1,124 @@
+{
+  "fecha": "2026-12-01",
+  "modelo": "gemini-3.5-flash-lite",
+  "embeddings": "gemini-embedding-001",
+  "casos_1_5_opencode": [
+    {
+      "incident_id": "H005-GEMINI-1201-A",
+      "severity": "P0",
+      "component": "payments-gateway",
+      "rationale": "El checkout y la facturacion estan completamente caidos debido a un error HTTP 502 en todas las transacciones del gateway de pagos, lo que representa una caida total de funcion critica.",
+      "recommended_team": "Backend-Core",
+      "duplicate_group_key": "payments-gateway:payment_http_502",
+      "consistency_ratio": 1,
+      "strategy": "langgraph_agent",
+      "similar_incident_ids": [
+        "H005-5D714A-1",
+        "H005-5D714A-2"
+      ],
+      "triage_strategy": "langgraph_agent",
+      "title": "Caída de pagos",
+      "status": "OPEN",
+      "created_at": "2026-12-01T16:56:58.216036",
+      "resolved_at": null,
+      "is_duplicate": true,
+      "duplicate_of": [
+        "H005-5D714A-1",
+        "H005-5D714A-2"
+      ]
+    },
+    {
+      "incident_id": "H005-GEMINI-1201-B",
+      "severity": "P0",
+      "component": "payments-gateway",
+      "rationale": "El checkout y la facturación están completamente caídos, lo que constituye una caída total de función crítica según las reglas.",
+      "recommended_team": "Backend-Core",
+      "duplicate_group_key": "payments-gateway:checkout_failure",
+      "consistency_ratio": 1,
+      "strategy": "langgraph_agent",
+      "similar_incident_ids": [
+        "H005-5D714A-2",
+        "H005-GEMINI-1201-A",
+        "H005-5D714A-1"
+      ],
+      "triage_strategy": "langgraph_agent",
+      "title": "Checkout caído",
+      "status": "OPEN",
+      "created_at": "2026-12-01T16:57:04.223561",
+      "resolved_at": null,
+      "is_duplicate": true,
+      "duplicate_of": [
+        "H005-5D714A-1",
+        "H005-5D714A-2",
+        "H005-GEMINI-1201-A"
+      ]
+    },
+    {
+      "incident_id": "H005-GEMINI-1201-C",
+      "severity": "P2",
+      "component": "auth-identity",
+      "rationale": "El reporte describe un bloqueo de cuenta de un usuario individual tras intentos fallidos de acceso, lo cual corresponde a una afectación individual o parcial.",
+      "recommended_team": "Security-IAM",
+      "duplicate_group_key": "auth-identity:account_locked",
+      "consistency_ratio": 1,
+      "strategy": "langgraph_agent",
+      "similar_incident_ids": [
+        "H005-5D714A-1",
+        "H005-GEMINI-1201-B",
+        "H005-GEMINI-1201-A"
+      ]
+    },
+    {
+      "incident_id": "H005-GEMINI-1201-D",
+      "severity": "P3",
+      "component": "unknown-component",
+      "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+      "recommended_team": "Backend-Core",
+      "duplicate_group_key": "unknown-component:unclassified_report",
+      "consistency_ratio": 1,
+      "strategy": "heuristic_fallback",
+      "similar_incident_ids": []
+    },
+    {
+      "incident_id": "H005-GEMINI-1201-E",
+      "severity": "P0",
+      "component": "payments-gateway",
+      "rationale": "El reporte indica que el cobro en el carrito y la facturación están completamente caídos, lo cual constituye una caída total de función crítica según las reglas.",
+      "recommended_team": "Backend-Core",
+      "duplicate_group_key": "payments-gateway:checkout_failure",
+      "consistency_ratio": 1,
+      "strategy": "langgraph_agent",
+      "similar_incident_ids": [
+        "H005-GEMINI-1201-B",
+        "H005-5D714A-2",
+        "H005-5D714A-1"
+      ]
+    }
+  ],
+  "caso_4_reintento_opencode": {
+    "incident_id": "H005-GEMINI-1201-D-RETRY",
+    "severity": "P0",
+    "component": "reporting-api",
+    "rationale": "Se detecta una vulnerabilidad IDOR que permite la exposición activa de datos financieros entre tenants al alterar el parámetro tenant_id, lo que constituye un riesgo crítico que requiere atención de seguridad.",
+    "recommended_team": "Security-IAM",
+    "duplicate_group_key": "reporting-api:idor_tenant_exposure",
+    "consistency_ratio": 1,
+    "strategy": "langgraph_agent",
+    "similar_incident_ids": [
+      "H005-5D714A-1",
+      "H005-GEMINI-1201-A",
+      "H005-GEMINI-1201-B"
+    ]
+  },
+  "caso_6_opencode_sin_clave": {
+    "incident_id": "H005-GEMINI-1201-FALLBACK",
+    "severity": "P0",
+    "component": "payments-gateway",
+    "rationale": "Indisponibilidad generalizada de pagos que impide cobrar.",
+    "recommended_team": "Backend-Core",
+    "duplicate_group_key": "payments-gateway:payment_http_502",
+    "consistency_ratio": 1,
+    "strategy": "heuristic_fallback",
+    "similar_incident_ids": []
+  }
+}

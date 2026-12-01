@@ -150,13 +150,13 @@ inválida.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-**Purpose**: verificación de cierre, evidencia y documentación de dependencia pendiente.
+**Purpose**: verificación de cierre, evidencia y documentación de integración real.
 
 - [x] T032 [P] Ejecutar `uv run ruff check src/` y registrar la salida en `evidencias/h005/cierre/`
 - [x] T033 Ejecutar `uv run pytest -v` y registrar la salida en `evidencias/h005/cierre/`
 - [x] T034 [P] Revisar que `specs/005-langgraph-triage-agent/analysis.md` y `quickstart.md` coincidan con la ejecución real
 - [x] T035 Confirmar que `evidencias/h005/` y los registros históricos de H003/H004 no se sobrescriben
-- [x] T036 Registrar la validación con Gemini real como dependencia externa pendiente, sin marcarla completa, en `specs/005-langgraph-triage-agent/quickstart.md`
+- [x] T036 Registrar los resultados de la validación con Gemini real y sus evidencias en `specs/005-langgraph-triage-agent/quickstart.md`
 - [x] T037 [P] Confirmar que `AGENTS.md` y la Constitución 2.2.0 siguen siendo coherentes con el contrato entregado
 
 ---
@@ -219,7 +219,7 @@ Task: "Verificar salida inválida y espera acotada en tests/test_spec_005_triage
 4. US3 → continuidad determinista.
 5. US4 → rechazo de entradas vacías.
 6. US5 → paridad de canales.
-7. Polish → Ruff, suite, evidencia y dependencia pendiente.
+7. Polish → Ruff, suite, evidencia e integración real.
 
 ---
 
@@ -232,4 +232,4 @@ Task: "Verificar salida inválida y espera acotada en tests/test_spec_005_triage
 
 ## Integración con el proveedor
 
-- [ ] V001 Ejecutar los casos 1–5 con Gemini real y comprobar referencias históricas en el caso 5; requiere GEMINI_API_KEY local. Registrar las respuestas en TRIAGE_AGENT_LOG.md.
+- [x] V001 Ejecutar los casos 1–5 con Gemini real y comprobar referencias históricas en el caso 5. Verificado el 2026-12-01 con credenciales locales, reintento del caso 4 registrado y caso 6 sin clave. Respuestas en TRIAGE_AGENT_LOG.md.

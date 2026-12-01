@@ -51,3 +51,7 @@
   Sin clave: añadir --fallback-only. No confundir este último con inferencia Gemini real.
 - OpenCode 2 usa mcp.servers; npx --yes @opencode/cli permite ejecutarlo sin instalación global.
 - TRIAGE_AGENT_LOG.md registra resultados reales y restricciones de la ejecución.
+
+- Cierre de integración H005 (2026-12-01): Gemini 3.5 flash lite y embeddings 001
+  verificados por MCP/OpenCode; caso 4 con fallback inicial y reintento P0, caso 6
+  sin clave. Evidencias nuevas en h005/cierre, sin sustituir registros previos.

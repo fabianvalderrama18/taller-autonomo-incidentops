@@ -186,4 +186,6 @@ fecha NO DEBE leerse como antecedencia sobre el código del hito.
 - Pruebas offline: los escenarios del agente usan dobles de almacenamiento y modelo, sin
   red ni Docker. La verificación registrada en `evidencias/h005/` reporta 132 pruebas y
   94 subtests aprobados y `uv run ruff check src/` sin hallazgos. La comparación con
-  Gemini real sigue pendiente y el cliente conversacional no la sustituye.
+  Gemini real se documenta separada de la suite offline y del modelo cliente conversacional.
+  El cierre del 2026-12-01 registra sus seis casos por MCP/OpenCode, memoria pgvector
+  persistente y respaldo en proceso sin clave; evidencia en TRIAGE_AGENT_LOG.md.

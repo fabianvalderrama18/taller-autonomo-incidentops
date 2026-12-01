@@ -62,7 +62,7 @@ dominio; SLA, registro y duplicados sin cambios funcionales; sin playbooks exter
 
 **Scale/Scope**: cinco historias de aceptación, tres canales (REST, CLI, MCP), un proveedor
 de inferencia sustituible y hasta tres referencias por triaje. La validación con Gemini real
-queda fuera del cierre offline por ausencia de credenciales.
+se realizó como batería de integración separada el 2026-12-01; véase TRIAGE_AGENT_LOG.md.
 
 ## Constitution Check
 

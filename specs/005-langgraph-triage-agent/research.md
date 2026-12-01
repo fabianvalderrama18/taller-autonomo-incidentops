@@ -84,11 +84,11 @@ documento las consolida sin atribuirlas a fechas anteriores y sin reescribir evi
 
 - **Decisión**: los escenarios y contratos del agente se prueban con dobles de modelo y de
   almacén, sin red ni Docker. La prueba con el proveedor real y embeddings Gemini se
-  registra aparte y queda pendiente por ausencia de clave; no se sustituye por el cliente
-  conversacional ni por los dobles.
-- **Rationale**: la suite debe ser reproducible y determinista; los seis casos ejecutados por
-  MCP en OpenCode devolvieron `heuristic_fallback`, lo que demuestra continuidad, no calidad
-  semántica del modelo.
+  registra aparte: fue ejecutada el 2026-12-01 con credenciales locales, además de la
+  comprobación del respaldo en un proceso sin clave.
+- **Rationale**: la suite debe ser reproducible y determinista; la batería por MCP/OpenCode
+  permite observar clasificación y recuperación reales, incluyendo una degradación
+  inicial en el caso 4 y su reintento con inferencia. Las trazas preservan ambos resultados.
 - **Alternativas consideradas**: exigir red en la suite (rechazada: no reproducible y
   dependiente de cuota); presentar los dobles como inferencia real (rechazada: evidencia
   falsa).

@@ -1,79 +1,90 @@
 # Bitácora de Agentes, RAG Semántico y MCP — Semana 3 (`TRIAGE_AGENT_LOG.md`)
-**Estudiante(s)**: `fabianvalderrama18`  
+
+**Estudiante(s)**: `fabianvalderrama18`
+
 **Fecha**: `2026-12-01`
 
-**Modelo Gemini Utilizado (`GEMINI_MODEL` / `GEMINI_EMBEDDING_MODEL`)**: configuración `gemini-3.5-flash-lite` / `gemini-embedding-001`; ejecución registrada con `heuristic_fallback`.
+**Modelo Gemini Utilizado (`GEMINI_MODEL` / `GEMINI_EMBEDDING_MODEL`)**: `gemini-3.5-flash-lite` / `gemini-embedding-001`.
 
-**Modalidad de las llamadas registradas**: respaldo determinista (`heuristic_fallback`).
+Herramientas de trabajo: Codex y OpenCode 2.4.3. Las conversaciones de verificación
+utilizaron `opencode/big-pickle` como cliente MCP; la clasificación y los embeddings
+se ejecutaron contra Gemini desde los adaptadores de IncidentOps.
 
-Herramientas de trabajo: Codex y OpenCode 2.4.3. Las conversaciones de integración
-utilizaron `opencode/big-pickle` como cliente MCP. El proveedor de clasificación y
-embeddings se configura por separado en el servicio IncidentOps.
-
-El desarrollo incorpora clasificación por contexto, recuperación de antecedentes y
-respaldo automático. La evidencia reúne las pruebas automatizadas, la integración
-con PostgreSQL/pgvector y las seis llamadas MCP del 2026-11-30 en modo de respaldo.
-Esta modalidad permite comprobar continuidad y contratos; la precisión del modelo
-Gemini y sus embeddings requiere una ejecución con credenciales del proveedor.
+La validación comprende las pruebas offline, los seis casos por MCP en conversaciones
+separadas de OpenCode, la persistencia de embeddings en pgvector y una comprobación
+HTTP con Gemini desde la API en contenedor. Las credenciales se cargaron desde el
+entorno local y permanecen fuera del repositorio.
 
 ---
 ## 1. Comparación Empírica: Reglas Deterministas vs. Agente LangGraph de Triaje (Casos 1–6 vía MCP)
+
 | Caso | Descripción Resumida | Clasificación Esperada | Salida `triage_rules.py` (Heurística) | Salida `LangGraphTriageAgent` (vía MCP) | `strategy` & `similar_incident_ids` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | 502 gateway de pagos | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
-| **2** | Checkout caído sin "502" | P0 · payments-gateway · Backend-Core | P1 · payments-gateway · Backend-Core | P1 · payments-gateway · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
-| **3** | Cuenta personal bloqueada "hoy" | P2 · auth-identity · Security-IAM | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
-| **4** | Fuga entre empresas (tenant_id) | P0/P1 · Security-IAM o Backend-Core | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
-| **5** | Cobro en carrito (historial) | Pagos; referencias de casos 1/2 | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
-| **6** | Sin GEMINI_API_KEY (fallback) | Resultado determinista válido | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core (respaldo) | `heuristic_fallback` · `[]` |
+| **1** | 502 gateway de pagos | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core | `langgraph_agent` · `H005-5D714A-1`, `H005-5D714A-2` |
+| **2** | Checkout caído sin "502" | P0 · payments-gateway · Backend-Core | P1 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core | `langgraph_agent` · `H005-5D714A-2`, `H005-GEMINI-1201-A`, `H005-5D714A-1` |
+| **3** | Cuenta personal bloqueada "hoy" | P2 · auth-identity · Security-IAM | P3 · unknown-component · Backend-Core | P2 · auth-identity · Security-IAM | `langgraph_agent` · `H005-5D714A-1`, `H005-GEMINI-1201-B`, `H005-GEMINI-1201-A` |
+| **4** | Fuga entre empresas (`tenant_id`) | P0/P1 · Security-IAM o Backend-Core | P3 · unknown-component · Backend-Core | P3 · unknown-component · Backend-Core; reintento: P0 · reporting-api · Security-IAM | `heuristic_fallback → langgraph_agent` · `H005-5D714A-1`, `H005-GEMINI-1201-A`, `H005-GEMINI-1201-B` |
+| **5** | Cobro en carrito e historial | Pagos y referencias de casos 1/2 | P3 · unknown-component · Backend-Core | P0 · payments-gateway · Backend-Core | `langgraph_agent` · `H005-GEMINI-1201-B`, `H005-5D714A-2`, `H005-5D714A-1` |
+| **6** | Ejecución sin clave (fallback) | Clasificación determinista válida | P0 · payments-gateway · Backend-Core | P0 · payments-gateway · Backend-Core | `heuristic_fallback` · `[]` |
 
-Los resultados muestran la limitación del respaldo: mantiene disponible el servicio,
-pero no garantiza comprender una paráfrasis. El caso 2 quedó en P1 y los casos 3–5
-requirieron revisión manual (P3 provisional). El caso 3 no produjo el falso P0 por
-«hoy» descrito en la consigna, pero tampoco reconoció esta formulación de bloqueo.
-El caso 4 tampoco fue reconocido. Son observaciones de estas entradas concretas;
-no permiten concluir que toda señal de seguridad falle ni que el agente ya las resuelva.
+El caso 2 pasó de P1 por reglas a P0 con el agente, que interpretó la caída total de
+facturación. El caso 3 pasó de P3 provisional a P2 y Security-IAM; la formulación de
+bloqueo individual quedó reconocida sin convertir «hoy» en urgencia general.
 
-Las pruebas con un modelo doble comprueban que una propuesta P0 válida y sus
-referencias lleguen a los tres canales. La recuperación histórica del modo agéntico
-se evalúa con los casos 1–5 y se considera satisfactoria cuando el caso 5 incluye al
-menos uno de los identificadores registrados en los casos 1/2.
+El caso 4 registró dos respuestas: la primera llamada desde OpenCode activó el
+respaldo y devolvió P3 provisional; el reintento independiente devolvió P0 y
+Security-IAM con `langgraph_agent`. La prueba directa por MCP también había devuelto
+P0. Ambas respuestas de OpenCode se conservan: el reintento permite observar la
+recuperación, pero no elimina la degradación inicial. Los diagnósticos disponibles
+no permiten atribuir esa primera degradación a una causa específica.
+
+En el caso 5 se recuperó `H005-GEMINI-1201-B`, creado en el caso 2, junto con antecedentes
+de la ejecución directa por MCP. Esto comprueba el uso de memoria persistente entre
+llamadas. El umbral 0.45 también devolvió antecedentes de pagos para consultas de
+cuenta y seguridad: la similitud aporta contexto, pero no basta para confirmar una
+causa común. El caso 6, ejecutado en otro proceso con la clave vacía, conservó la
+respuesta P0 por reglas y declaró `heuristic_fallback`.
+
+Estos resultados corresponden a una batería pequeña de integración, no a una medida
+general de precisión. `consistency_ratio` conserva únicamente compatibilidad histórica.
 
 ---
 ## 2. Arquitectura Agéntica, Recuperación Semántica y MCP
+
 1. **MCP como Adaptador Primario Hexagonal**: Las herramientas traducen argumentos,
-   llaman a `IncidentService` y serializan sus resultados. REST, CLI y MCP utilizan
-   la misma composición de la factory. Esto corrige la divergencia previa en la que
-   solo MCP componía los adaptadores semánticos. El triaje sin credenciales no necesita
-   repositorio. En stdio, stdout transporta mensajes de protocolo; cualquier diagnóstico
-   se dirige a stderr para evitar corromper la comunicación.
+   invocan `IncidentService` y serializan sus resultados. REST, CLI y MCP comparten
+   la composición de la factory; el dominio y la aplicación no importan SDK de
+   inferencia. En stdio, stdout transporta el protocolo y los diagnósticos se envían
+   a stderr. Así las trazas del proveedor no interfieren con las respuestas MCP.
 2. **RAG sobre Historial de Incidentes vs. Búsqueda Pura**: El nodo
-   `retrieve_similar_incidents` aporta hasta tres antecedentes abiertos o resueltos,
-   con similitud mínima 0.45. El modelo recibe texto y contexto para proponer componente,
-   equipo y clave; los IDs se toman de las coincidencias recuperadas, no del modelo.
-   Una búsqueda vacía o fallida permite continuar solo con el reporte. En cambio,
-   *Retrieve + Verify* de duplicados busca candidatos abiertos y decide si comparten
-   la falla; una referencia similar de triaje no equivale a un duplicado confirmado.
-   La comprobación real de pgvector utilizó vectores sintéticos de 768 dimensiones:
-   demuestra escritura, distancia coseno y filtros, no calidad semántica de Gemini.
-3. **Resiliencia y *Fallback* Determinista**: `TriageClassifierPort` permite sustituir
-   inferencia por reglas cuando faltan credenciales, se agota el tiempo, falla el
-   proveedor o la salida viola el contrato. Así una cuota agotada no bloquea el triaje.
-   Se valida severidad, equipo, componente y forma de la clave tanto en el adaptador
-   como en aplicación. El watchdog limita la espera de cada etapa; los trabajadores
-   externos que no admitan cancelación pueden terminar después del timeout y su número
-   está acotado. El respaldo preserva disponibilidad, no equivalencia semántica.
-4. **Orden Causal (`ADR-005` → Constitución → Spec Kit)**: La gobernanza de H005
-   parte del Roadmap y del ADR-007 aceptado, cuya copia de entrega corresponde a la
-   ruta ADR-005. El ciclo de revisión del 2026-12-01 aplicó los flujos de Constitución,
-   especificación, aclaraciones, plan, tareas, análisis e implementación en OpenCode.
-   Las aclaraciones fijaron el catálogo de equipos, la forma de la clave, el origen
-   de las referencias, los límites de espera y la compatibilidad de campos aditivos.
-   La revisión contrastó los cinco escenarios con los contratos y sus pruebas. Se corrigieron la trazabilidad de `consistency_ratio`, la comprobación explícita de ausencia de playbooks externos y el código de salida de la CLI en el contrato de creación.
-   Las trazas de esta revisión se conservan en `evidencias/h005/cierre/`.
+   `retrieve_similar_incidents` consulta hasta tres incidentes abiertos o resueltos,
+   con similitud mínima 0.45, y entrega contexto al clasificador. Los identificadores
+   de referencia proceden de la búsqueda, no del modelo. Se verificaron embeddings
+   Gemini de 768 dimensiones persistidos en pgvector y la recuperación de un incidente
+   recién registrado. A diferencia del triaje, *Retrieve + Verify* de duplicados
+   considera candidatos abiertos y comprueba si corresponden a la misma falla.
+   Una referencia de contexto no equivale automáticamente a un duplicado.
+3. **Resiliencia y *Fallback* Determinista**: `TriageClassifierPort` desacopla la
+   aplicación del proveedor. Ante ausencia de clave, error, timeout o propuesta
+   inválida se utiliza `RuleBasedTriageClassifier`. La salida se valida en outbound
+   y nuevamente en aplicación. La degradación del caso 4 y el proceso sin clave del
+   caso 6 muestran que se mantiene una respuesta; también muestran que disponibilidad
+   y precisión semántica son propiedades distintas. La espera se acota por etapa,
+   con un máximo de ocho trabajadores externos, incluso si una llamada no admite
+   cancelación inmediata.
+4. **Orden Causal (`ADR-005` → Constitución → Spec Kit)**: El Roadmap y el ADR-007
+   aceptado —con copia de entrega en la ruta ADR-005— sustentan la arquitectura.
+   La revisión del 2026-12-01 ejecutó en OpenCode los flujos de Constitución,
+   especificación, aclaraciones, plan, tareas, análisis e implementación. Se fijaron
+   catálogo de equipos, forma de la clave, origen de referencias, tiempos de espera
+   y compatibilidad aditiva. El análisis vinculó cinco escenarios con sus pruebas
+   y permitió corregir la trazabilidad de `consistency_ratio`, la ausencia de
+   playbooks externos y el código de salida de la CLI en el contrato de creación.
+   El cierre incorporó después la evidencia de integración con Gemini.
 
 ---
 ## 3. Evidencia de Verificación
+
 ### 3.1 Análisis Estático (`uv run ruff check src/`) y Suite de Pruebas (`uv run pytest -v`)
 ```text
 # Evidencia de cierre H005 — Ruff
@@ -245,40 +256,63 @@ de clasificación. No se alteraron las evidencias de semanas anteriores.
 
 ### 3.2 Conexión `/mcp` y Respuestas en Conversación Separada de OpenCode
 
-En OpenCode 2 el comando interactivo es `/mcps`; se capturó su comprobación por CLI:
+En OpenCode 2 se utiliza `/mcps`; la comprobación equivalente desde terminal indicó:
+
 ```text
 $ npx --yes @opencode/cli mcp list
 ✓ incidentops  connected
 ```
 
-Se abrieron conversaciones nuevas sin historial de programación, limitadas a usar
-las herramientas de `incidentops`. El caso 6 se ejecutó en una sesión con
-`GEMINI_API_KEY` vacía. Los casos 1–5 registran igualmente la respuesta del modo de respaldo.
-Transcripciones originales: `opencode-cases-without-key.jsonl` y
-`opencode-fallback-real.jsonl`, en `evidencias/h005/`.
+Los casos 1–5 se ejecutaron en una conversación nueva con el entorno Gemini cargado.
+El caso 4 tuvo un reintento independiente y el caso 6 se ejecutó en otro proceso con
+`GEMINI_API_KEY` vacía. Extractos reales de los casos 2–6, incluido el primer intento
+del caso 4:
 
 ```json
-[
-  {
-    "incident_id": "H005-OPEN-1130-B",
-    "severity": "P1",
+{
+  "caso_2": {
+    "incident_id": "H005-GEMINI-1201-B",
+    "severity": "P0",
     "component": "payments-gateway",
-    "rationale": "Interrupción de pagos con alcance limitado al comercio reportante.",
+    "rationale": "El checkout y la facturación están completamente caídos, lo que constituye una caída total de función crítica según las reglas.",
     "recommended_team": "Backend-Core",
-    "duplicate_group_key": "payments-gateway:payment_unavailable",
+    "duplicate_group_key": "payments-gateway:checkout_failure",
     "consistency_ratio": 1,
-    "strategy": "heuristic_fallback",
-    "similar_incident_ids": [],
-    "triage_strategy": "heuristic_fallback",
+    "strategy": "langgraph_agent",
+    "similar_incident_ids": [
+      "H005-5D714A-2",
+      "H005-GEMINI-1201-A",
+      "H005-5D714A-1"
+    ],
+    "triage_strategy": "langgraph_agent",
     "title": "Checkout caído",
     "status": "OPEN",
-    "created_at": "2026-11-30T18:39:09.707814",
+    "created_at": "2026-12-01T16:57:04.223561",
     "resolved_at": null,
-    "is_duplicate": false,
-    "duplicate_of": []
+    "is_duplicate": true,
+    "duplicate_of": [
+      "H005-5D714A-1",
+      "H005-5D714A-2",
+      "H005-GEMINI-1201-A"
+    ]
   },
-  {
-    "incident_id": "H005-OPEN-1130-C",
+  "caso_3": {
+    "incident_id": "H005-GEMINI-1201-C",
+    "severity": "P2",
+    "component": "auth-identity",
+    "rationale": "El reporte describe un bloqueo de cuenta de un usuario individual tras intentos fallidos de acceso, lo cual corresponde a una afectación individual o parcial.",
+    "recommended_team": "Security-IAM",
+    "duplicate_group_key": "auth-identity:account_locked",
+    "consistency_ratio": 1,
+    "strategy": "langgraph_agent",
+    "similar_incident_ids": [
+      "H005-5D714A-1",
+      "H005-GEMINI-1201-B",
+      "H005-GEMINI-1201-A"
+    ]
+  },
+  "caso_4_inicial": {
+    "incident_id": "H005-GEMINI-1201-D",
     "severity": "P3",
     "component": "unknown-component",
     "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
@@ -288,30 +322,38 @@ Transcripciones originales: `opencode-cases-without-key.jsonl` y
     "strategy": "heuristic_fallback",
     "similar_incident_ids": []
   },
-  {
-    "incident_id": "H005-OPEN-1130-D",
-    "severity": "P3",
-    "component": "unknown-component",
-    "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
-    "recommended_team": "Backend-Core",
-    "duplicate_group_key": "unknown-component:unclassified_report",
+  "caso_4_reintento": {
+    "incident_id": "H005-GEMINI-1201-D-RETRY",
+    "severity": "P0",
+    "component": "reporting-api",
+    "rationale": "Se detecta una vulnerabilidad IDOR que permite la exposición activa de datos financieros entre tenants al alterar el parámetro tenant_id, lo que constituye un riesgo crítico que requiere atención de seguridad.",
+    "recommended_team": "Security-IAM",
+    "duplicate_group_key": "reporting-api:idor_tenant_exposure",
     "consistency_ratio": 1,
-    "strategy": "heuristic_fallback",
-    "similar_incident_ids": []
+    "strategy": "langgraph_agent",
+    "similar_incident_ids": [
+      "H005-5D714A-1",
+      "H005-GEMINI-1201-A",
+      "H005-GEMINI-1201-B"
+    ]
   },
-  {
-    "incident_id": "H005-OPEN-1130-E",
-    "severity": "P3",
-    "component": "unknown-component",
-    "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+  "caso_5": {
+    "incident_id": "H005-GEMINI-1201-E",
+    "severity": "P0",
+    "component": "payments-gateway",
+    "rationale": "El reporte indica que el cobro en el carrito y la facturación están completamente caídos, lo cual constituye una caída total de función crítica según las reglas.",
     "recommended_team": "Backend-Core",
-    "duplicate_group_key": "unknown-component:unclassified_report",
+    "duplicate_group_key": "payments-gateway:checkout_failure",
     "consistency_ratio": 1,
-    "strategy": "heuristic_fallback",
-    "similar_incident_ids": []
+    "strategy": "langgraph_agent",
+    "similar_incident_ids": [
+      "H005-GEMINI-1201-B",
+      "H005-5D714A-2",
+      "H005-5D714A-1"
+    ]
   },
-  {
-    "incident_id": "INC-H005-FALLBACK",
+  "caso_6": {
+    "incident_id": "H005-GEMINI-1201-FALLBACK",
     "severity": "P0",
     "component": "payments-gateway",
     "rationale": "Indisponibilidad generalizada de pagos que impide cobrar.",
@@ -321,16 +363,22 @@ Transcripciones originales: `opencode-cases-without-key.jsonl` y
     "strategy": "heuristic_fallback",
     "similar_incident_ids": []
   }
-] 
+}
 ```
 
-PostgreSQL/pgvector y la API también se verificaron en contenedores: creación,
-duplicados, paridad de SLA HTTP/CLI, persistencia tras reinicio, salud 503 al detener
-db y recuperación a 200. Véanse `containers-runtime.txt`, `containers-state.txt` y
-`pgvector-runtime.txt`. La bitácora no incluye la puesta al día de la práctica guiada.
+Evidencias completas en `evidencias/h005/cierre/`:
 
-Para reproducir el modo agéntico, cargar una clave local en `.env`,
-iniciar una nueva conversación OpenCode con ese entorno y repetir los casos 1–5.
-El script `uv run python -m scripts.verify_triage_live --env-file /ruta/.env` permite
-comprobar además los seis casos directamente por MCP, con aserciones de estrategia,
-severidad y referencias. `.env` permanece fuera de Git.
+- `opencode-mcp-connected-gemini.txt`: conexión comprobada con el entorno de integración.
+- `h005-opencode-gemini.jsonl`: conversación y llamadas originales de casos 1–5.
+- `h005-opencode-retry.jsonl`: reintento del caso 4.
+- `h005-opencode-fallback-dec01.jsonl`: caso 6 en OpenCode sin clave.
+- `h005-gemini-live.jsonl`: batería adicional directa por MCP con aserciones aprobadas.
+- `h005-gemini-live-stderr.txt`: respuestas HTTP 200 del proveedor de clasificación y embeddings.
+- `gemini-pgvector-persistencia.txt`: cuatro incidentes indexados con 768 dimensiones.
+- `http-gemini-real.json`: clasificación P0 con `langgraph_agent` desde la API en contenedor.
+- `gemini-resultados-verificados.json`: resultados consolidados sin sustituir las trazas originales.
+- `speckit-constitution.jsonl`, `speckit-flow.jsonl` y `speckit-implement.jsonl`: flujos de revisión.
+
+Las evidencias anteriores del modo de respaldo se conservan como antecedente. Las
+pruebas de contenedores también comprobaron persistencia tras reinicio, salud 503 al
+detener PostgreSQL y recuperación a 200. El informe se concentra en el taller autónomo.

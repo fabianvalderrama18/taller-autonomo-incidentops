@@ -1,0 +1,5 @@
+Memoria persistente pgvector con embeddings Gemini reales:
+H005-5D714A-1: 768 dimensiones, OPEN
+H005-5D714A-2: 768 dimensiones, OPEN
+H005-GEMINI-1201-A: 768 dimensiones, OPEN
+H005-GEMINI-1201-B: 768 dimensiones, OPEN

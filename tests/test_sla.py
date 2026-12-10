@@ -88,7 +88,8 @@ class SLATests(unittest.TestCase):
             (self.incident('P9'),datetime(2026,11,10))
         ]:
             with self.subTest(incident=incident):
-                with self.assertRaises(ValueError): evaluate_sla_status(incident,end)
+                with self.assertRaises(ValueError):
+                    evaluate_sla_status(incident, end)
 
     def test_explicit_timezone_rejected(self):
         with self.assertRaises(ValueError):
@@ -117,4 +118,5 @@ class SLATests(unittest.TestCase):
         self.assertEqual(vars(incident),before)
 
 
-if __name__=='__main__': unittest.main()
+if __name__ == "__main__":
+    unittest.main()

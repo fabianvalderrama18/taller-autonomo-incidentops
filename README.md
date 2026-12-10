@@ -74,3 +74,12 @@ La prueba repetible `uv run python -m scripts.verify_triage_live --env-file /rut
 recorre los seis casos por MCP. `--fallback-only` verifica exclusivamente el respaldo.
 `TRIAGE_AGENT_LOG.md` distingue las pruebas offline de las ejecuciones reales.
 El `.env` y las bases locales nunca se incluyen en Git.
+
+## Práctica guiada — Semana 4: evaluaciones de duplicados
+
+La suite de [evaluaciones](evals/README.md) compara el detector heurístico y el agente
+LangGraph con ocho casos de referencia, dos evaluadores deterministas y un juez
+Gemini. PostgreSQL de evaluación y MLflow usan el perfil `eval` y volúmenes propios.
+La implementación, el dataset y las pruebas están en `evals/` y
+`tests/test_week4_dedup_evals.py`. Las corridas se consultan en MLflow o con
+`python -m evals.inspect_eval`; los reportes temporales no se versionan.

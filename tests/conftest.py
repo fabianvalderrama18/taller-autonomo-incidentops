@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
 from src.adapters.inbound.api.app import create_app
-from src.adapters.inbound.cli import app as cli_app
 from src.adapters.outbound.factory import create_incident_repository
 from src.application.ports import IncidentRepositoryPort
 from src.domain.models import Incident

@@ -1,0 +1,7 @@
+# Las evaluaciones son código experimental: pueden importar SDK y adaptadores
+# concretos para ejercitar el sistema real. Las fronteras hexagonales de src/
+# siguen protegidas por sus propios ruff.toml jerárquicos.
+extend = "../pyproject.toml"
+
+[lint]
+ignore = ["TID251"]

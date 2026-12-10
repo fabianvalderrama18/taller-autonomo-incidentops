@@ -9,3 +9,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.db
+
+# Salidas locales de evaluación; las corridas se conservan en MLflow.
+/evals/*report*.md
+/mlruns/
+/mlartifacts/

@@ -15,3 +15,5 @@ extend = "../../../pyproject.toml"
 "langchain_core" = { msg = "SDK de inferencia exclusivo de outbound (ADR-007)." }
 "langchain_google_genai" = { msg = "SDK de inferencia exclusivo de outbound (ADR-007)." }
 "google.generativeai" = { msg = "SDK de inferencia exclusivo de outbound (ADR-007)." }
+
+"mlflow" = { msg = "La evaluación experimental pertenece exclusivamente a evals/." }

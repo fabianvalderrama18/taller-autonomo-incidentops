@@ -25,7 +25,6 @@ from src.adapters.outbound.langgraph_duplicate_detector import (
 )
 from src.application.ports import (
     DuplicateDetectorPort,
-    IncidentRepositoryPort,
     IncidentSemanticSearchPort,
 )
 from src.application.services import IncidentService

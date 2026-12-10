@@ -17,3 +17,5 @@ extend = "../../pyproject.toml"
 "google.genai" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
 "pgvector" = { msg = "Los SDK externos pertenecen a adaptadores (ADR-007)." }
 "google.generativeai" = { msg = "SDK de inferencia exclusivo de outbound (ADR-007)." }
+
+"mlflow" = { msg = "La evaluación experimental pertenece exclusivamente a evals/." }

@@ -248,14 +248,14 @@ decisiones anteriores.
 
 La formalización llega después de la práctica guiada que ya introdujo el perfil `eval`,
 el servidor MLflow 3 con backend SQLite y volumen de artefactos, y la base `db-eval`
-PostgreSQL. Se registra antes de la especificación y de la implementación de H006 y,
-por tanto, no acredita antecedencia sobre el código, las pruebas ni las corridas de ese
-hito. Su fecha es la de la formalización, no la de una evaluación ejecutada.
+PostgreSQL. Se registra antes de la especificación y de la implementación de H006. Su fecha
+es la de la formalización, no la de una evaluación ejecutada; no modifica la
+cronología de la práctica guiada previa.
 
 - Frontera: el comportamiento evaluado sigue siendo el de `src/`; la evaluación vive en
   `evals/` y no invierte dependencias. `mlflow` se prohíbe por Ruff TID251 en dominio,
-  aplicación e inbound; `evals/ruff.toml` relaja esa prohibición solo para el código
-  experimental.
+  aplicación e inbound; `evals/ruff.toml` permite importar los adaptadores evaluados
+  sin debilitar las prohibiciones de las capas.
 - Aislamiento: MLflow y `db-eval` se levantan bajo el perfil `eval` y solo en la interfaz
   local. No forman parte del runtime operativo y no deben tocar la base ni los servicios
   operativos. La evaluación rechaza una URL de persistencia cuya identidad coincida con

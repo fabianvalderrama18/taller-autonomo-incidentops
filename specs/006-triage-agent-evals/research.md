@@ -3,7 +3,7 @@
 ## Decisión 1: Contrato del baseline por reglas
 
 - **Decision**: Instanciar `RuleBasedTriageClassifier(strategy="heuristic_baseline")` usando el contrato real del repositorio.
-- **Rationale**: `src/domain/triage_rules.py` define `strategy` como parámetro real; el PDF menciona `strategy_name`, pero cambiar la API o inventar un constructor rompería compatibilidad y violaría el alcance (sin tocar `src/`).
+- **Rationale**: `src/domain/triage_classifier.py` define `strategy` como parámetro real; el PDF menciona `strategy_name`, pero cambiar la API o inventar un constructor rompería compatibilidad y violaría el alcance (sin tocar `src/`).
 - **Alternatives considered**: Usar `strategy_name` (rechazado: no existe en API real); agregar wrapper en `src/` (rechazado: fuera de alcance).
 
 ## Decisión 2: Contrato esperado de estrategia en el golden dataset
@@ -26,8 +26,8 @@
 
 ## Decisión 5: Juez LLM configurable y seguro
 
-- **Decision**: `build_triage_rationale_judge(model=None)` crea `make_judge(name="triage_rationale_quality", model=f"gemini:/{model_name}", feedback_value_type=Literal["yes","no"], generate_rationale_first=True, aggregations=["mean"])`. `model_name` proviene de `model` o `GEMINI_JUDGE_MODEL` o default `gemini-2.5-flash`.
-- **Rationale**: Cumple ADR-008/constitución v2.3.0: juez configurable, modelo efectivo registrable, veredicto probabilístico. `aggregations=["mean"]` evita lista vacía en MLflow 3.8.
+- **Decision**: `build_triage_rationale_judge(judge_model=None)` crea `make_judge(name="triage_rationale_quality", model=f"gemini:/{model_name}", feedback_value_type=Literal["yes","no"], generate_rationale_first=True)`, seguido de `judge.aggregations=["mean"]`. `model_name` proviene de `judge_model` o `GEMINI_JUDGE_MODEL` o default `gemini-2.5-flash`.
+- **Rationale**: Cumple ADR-008/constitución v2.3.0: juez configurable, modelo efectivo registrable, veredicto probabilístico. `aggregations=["mean"]` evita lista vacía en MLflow 3.18.1.
 - **Alternatives considered**: Hardcodear modelo (rechazado); omitir aggregations (rechazado por requisito/bug conocido); usar juez sin racionalización previa (rechazado: menor auditabilidad).
 
 ## Decisión 6: Aislamiento de datos y seguridad operativa

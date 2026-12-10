@@ -86,6 +86,11 @@ Como responsable de calidad del triaje, necesita ejecutar dos corridas comparabl
 - ¿Qué ocurre cuando falta configuración o dependencias para una corrida en vivo? El proceso falla con un error claro; no se registran métricas simuladas como si fueran resultados reales.
 - ¿Qué ocurre cuando el conjunto dorado incluye textos con trampas léxicas o síntomas incompletos? Las etiquetas esperadas permanecen fijas según el criterio definido antes de la inferencia y no se ajustan según la salida observada.
 
+## Texto canónico del caso nuevo
+
+`TRIAGE-10`: «El controlador Ingress de Kubernetes en producción presenta timeouts frecuentes en el 35% de las peticiones hacia los microservicios internos.»
+Este texto queda fijado antes de la implementación y de las corridas; la expectativa es P1 / Platform-SRE.
+
 ## Requisitos *(obligatorio)*
 
 ### Requisitos funcionales

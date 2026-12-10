@@ -46,7 +46,7 @@ Reglas:
   - `outputs["strategy"] == expectations["expected_agent_strategy"]`
 - Falla ante literal inválido, `heuristic_baseline` o `heuristic_fallback`.
 
-### `build_triage_rationale_judge(model=None)`
+### `build_triage_rationale_judge(judge_model=None)`
 - Nombre: `triage_rationale_quality`.
 - Modelo: `gemini:/{GEMINI_JUDGE_MODEL}`; default `gemini-2.5-flash`.
 - `feedback_value_type=Literal["yes","no"]`.

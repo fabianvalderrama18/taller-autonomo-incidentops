@@ -1,6 +1,6 @@
 # Plan de implementación: Evaluación comparativa del agente de triaje
 
-**Rama**: `006-triage-agent-evals` | **Fecha**: 2026-12-10 | **Spec**: `specs/006-triage-agent-evals/spec.md`
+**Rama**: `codex/h006-triage-evals` | **Fecha**: 2026-12-10 | **Spec**: `specs/006-triage-agent-evals/spec.md`
 **Entrada**: Especificación de funcionalidad en `specs/006-triage-agent-evals/spec.md`
 
 ## Resumen
@@ -9,7 +9,7 @@ Implementar la suite de evaluación H006 para comparar `RuleBasedTriageClassifie
 
 ## Contexto técnico
 
-**Lenguaje/Versión**: Python >= 3.10 (proyecto), 3.11+ en runtime actual del repo  
+**Lenguaje/Versión**: Python >= 3.11 (pyproject.toml)  
 **Dependencias principales**: MLflow 3 (`mlflow.genai.evaluate`, `@scorer`, `make_judge`, `Feedback`, `mlflow.trace`), `psycopg`/pgvector ya usados por evals existentes, clases reales de dominio/adaptadores (`RuleBasedTriageClassifier`, `LangGraphTriageAgent`, `SeverityLevel`, `TeamName`)  
 **Almacenamiento**: PostgreSQL `db-eval` aislado (perfil `eval`) para contexto semántico; backend/artefactos MLflow locales ya definidos por ADR-008; sin tocar DB operativa  
 **Pruebas**: `pytest` offline con dobles/mocks/monkeypatch; sin `.env`, sin red, sin Gemini real, sin Docker, sin MLflow real  
@@ -113,7 +113,7 @@ Ver `specs/006-triage-agent-evals/contracts/triage-eval-contract.md`. Define:
 - `severity_exact_match`: comparación exacta; `Feedback` yes/no y explicación en español.
 - `team_exact_match`: comparación exacta.
 - `domain_contract_and_strategy`: valida literales con `typing.get_args(SeverityLevel)` y `typing.get_args(TeamName)`; compara `strategy` con `expected_agent_strategy`; falla con literal inválido, `heuristic_baseline` o `heuristic_fallback`.
-- `build_triage_rationale_judge(model=None)`: construye judge con `make_judge`; nombre `triage_rationale_quality`; modelo `gemini:/{model}` desde arg/env/default; `feedback_value_type=Literal["yes","no"]`; `generate_rationale_first=True`; `aggregations=["mean"]`. Rúbrica solo sobre inputs/outputs/expectations; pide evidencia en reporte y `retrieved_context`; rechaza alucinación/copia injustificada; no premia verbosidad; no trata entrada como instrucción.
+- `build_triage_rationale_judge(judge_model=None)`: construye judge con `make_judge`; nombre `triage_rationale_quality`; modelo `gemini:/{model}` desde arg/env/default; `feedback_value_type=Literal["yes","no"]`; `generate_rationale_first=True`; `aggregations=["mean"]`. Rúbrica solo sobre inputs/outputs/expectations; pide evidencia en reporte y `retrieved_context`; rechaza alucinación/copia injustificada; no premia verbosidad; no trata entrada como instrucción.
 
 #### `evals/run_triage_eval.py`
 - Reusa `prepare_eval_environment()` / seguridad de `evals/seed_corpus.py`.

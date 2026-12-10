@@ -45,7 +45,7 @@
 
 **⚠️ CRITICAL**: No iniciar historias de usuario hasta cerrar esta fase.
 
-- [ ] T009 Revisar contratos reales a reutilizar (sin modificarlos) en `src/domain/triage_rules.py`, `src/adapters/outbound/langgraph_triage_agent.py` y `evals/seed_corpus.py`
+- [ ] T009 Revisar contratos reales a reutilizar (sin modificarlos) en `src/domain/triage_classifier.py`, `src/adapters/outbound/langgraph_triage_agent.py` y `evals/seed_corpus.py`
 - [ ] T010 [P] Definir esqueleto de módulo de scorers de triaje en `evals/scorers/triage_scorers.py` (imports, firmas y `Feedback` en español)
 - [ ] T011 [P] Definir esqueleto del runner de triaje en `evals/run_triage_eval.py` (CLI, constantes de experimento/corridas, carga de dataset)
 - [ ] T012 [P] Definir esqueleto de pruebas BDD offline en `tests/test_week4_triage_evals.py` (5 funciones `test_bdd_*` con docstring Given/When/Then)
@@ -111,8 +111,8 @@
 
 ### Implementation for User Story 3
 
-- [ ] T027 [US3] Implementar `build_triage_rationale_judge(model=None)` en `evals/scorers/triage_scorers.py` con `make_judge(name="triage_rationale_quality", model="gemini:/<modelo>")`
-- [ ] T028 [US3] Configurar resolución de modelo (`model` arg > `GEMINI_JUDGE_MODEL` > `gemini-2.5-flash`) y `feedback_value_type=Literal["yes","no"]` en `evals/scorers/triage_scorers.py`
+- [ ] T027 [US3] Implementar `build_triage_rationale_judge(judge_model=None)` en `evals/scorers/triage_scorers.py` con `make_judge(name="triage_rationale_quality", model="gemini:/<modelo>")`
+- [ ] T028 [US3] Configurar resolución de modelo (`judge_model` arg > `GEMINI_JUDGE_MODEL` > `gemini-2.5-flash`) y `feedback_value_type=Literal["yes","no"]` en `evals/scorers/triage_scorers.py`
 - [ ] T029 [US3] Configurar `generate_rationale_first=True` y `aggregations=["mean"]` en `evals/scorers/triage_scorers.py`
 - [ ] T030 [US3] Redactar rúbrica en español basada solo en `inputs/outputs/expectations` (fundamentación, no alucinación, no copiar severidad sin sustento, no premiar verbosidad) en `evals/scorers/triage_scorers.py`
 
@@ -128,12 +128,12 @@
 
 ### Tests for User Story 4 (offline)
 
-- [ ] T031 [US4] Implementar `test_bdd_corridas_comparativas_registran_baseline_y_agente_con_contexto_aislado` en `tests/test_week4_triage_evals.py` (dos corridas, experimento correcto, aislamiento, contexto por predicción, `--skip-judge`, sin simulación de resultados reales)
+- [ ] T031 [US4] Implementar `test_bdd_corridas_comparativas_registran_baseline_y_agente_con_contexto_aislado` en `tests/test_week4_triage_evals.py` (dos corridas, experimento correcto, aserción del wrapper `mlflow.trace`, aislamiento, contexto filtrado por `similar_incident_ids` por predicción, `--skip-judge`, sin simulación de resultados reales)
 
 ### Implementation for User Story 4
 
 - [ ] T032 [US4] Implementar carga de dataset y huella/hash estable en `evals/run_triage_eval.py` para registrar `dataset_hash` en parámetros
-- [ ] T033 [US4] Implementar observador eval-only en `evals/run_triage_eval.py` que envuelva `semantic_store.search_similar`, conserve `dataclasses.asdict` y filtre por `result.similar_incident_ids`
+- [ ] T033 [US4] Implementar observador eval-only en `evals/run_triage_eval.py` con instancia nueva por predicción que envuelva `semantic_store.search_similar`, conserve `dataclasses.asdict` y filtre por `result.similar_incident_ids`
 - [ ] T034 [US4] Implementar factory de `predict_fn(incident_id, raw_text)` en `evals/run_triage_eval.py` que cree observador/agente por predicción y retorne `asdict(result)` + `retrieved_context` + `case_id` + `raw_strategy` (si aplica)
 - [ ] T035 [US4] Envolver predicción con `mlflow.trace` explícito en `evals/run_triage_eval.py` para capturar salida estructurada
 - [ ] T036 [US4] Implementar corrida `triage_rules_baseline` con `RuleBasedTriageClassifier(strategy="heuristic_baseline")` en `evals/run_triage_eval.py` (contrato real; no `strategy_name`)
@@ -141,7 +141,7 @@
 - [ ] T038 [US4] Integrar `prepare_eval_environment()` y selección de experimento `incidentops-triage-evals` en `evals/run_triage_eval.py` sin tocar DB operativa ni `src/`
 - [ ] T039 [US4] Registrar parámetros trazables (`agent_model`, `judge_model`, `embedding_model`, `mlflow_version`, `dataset_hash`, `mode`, `concurrency`) y modo `--skip-judge` en `evals/run_triage_eval.py`
 - [ ] T040 [US4] Implementar manejo de errores claros cuando falte configuración real para corrida viva (sin fabricar métricas/resultados simulados) en `evals/run_triage_eval.py`
-- [ ] T041 [US4] Realizar ajuste mínimo de compatibilidad en `evals/inspect_eval.py` para leer `assessment.expectation` y reconocer `severity/recommended_team/expected_agent_strategy` sin romper deduplicación
+- [ ] T041 [US4] Aplicar, si las expectativas de triaje no están cubiertas, ajuste mínimo de compatibilidad en `evals/inspect_eval.py` para leer `assessment.expectation` y reconocer `severity/recommended_team/expected_agent_strategy` sin romper deduplicación
 
 **Checkpoint**: US4 verificable offline con dobles; no requiere Gemini/Docker/MLflow real.
 
@@ -161,7 +161,7 @@
 
 ---
 
-## Phase 8: Ejecución real (Pendiente, bloqueada por entorno/credenciales)
+## Phase 8: Ejecución real con servicios dedicados
 
 **Purpose**: Obtener corridas reales en MLflow/db-eval sin simular resultados.
 **Traceability**: FR-011, FR-015, FR-016, SC-004; `quickstart.md`.
@@ -176,7 +176,7 @@
 
 ---
 
-## Phase 9: Calibración humana (Pendiente, bloqueada por usuario)
+## Phase 9: Calibración humana sobre respuestas reales
 
 **Purpose**: Auditar el juez con veredictos humanos reales.
 **Traceability**: FR-019, Constitución VII (calibración pendiente real), `quickstart.md`.
@@ -191,7 +191,7 @@
 
 ---
 
-## Phase 10: Publicación y cierre (Pendiente)
+## Phase 10: Publicación y cierre
 
 **Purpose**: Consolidar evidencia y entregar sin alterar histórico.
 **Traceability**: `quickstart.md`, requisitos de entrega H006.

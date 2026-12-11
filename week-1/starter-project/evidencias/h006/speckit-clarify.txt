@@ -1,0 +1,51 @@
+## Fase aplicada (solo `/speckit.clarify`)
+
+- Skill/comando aplicado: `.opencode/commands/speckit.clarify.md` (sin hooks: no existe `.specify/extensions.yml`).
+- Fuentes usadas para resolver ambigüedades: `/tmp/h006-requisitos.txt`, `/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/pdfs/autonomo-evals.txt`, contratos reales del repositorio (`src/domain/triage_rules.py`: `RuleBasedTriageClassifier(strategy=...)`; `src/adapters/outbound/langgraph_triage_agent.py`: `LangGraphTriageAgent(semantic_search=..., model=..., request_timeout=10.0)`), constitución 2.3.0 y ADR-008 (aprobados).
+- Restricciones respetadas: sin subagentes, sin credenciales/.env, sin red, sin Git/remotos, sin Gemini/Docker; no se modificaron `src/`, `evals/`, `tests/` ni históricos. Solo se actualizó la especificación de la fase.
+
+## Clarificaciones integradas (Session 2026-12-10)
+
+Ruta actualizada: `specs/006-triage-agent-evals/spec.md` (sección `## Clarifications`).
+
+| # | Ambigüedad resuelta | Decisión técnica registrada |
+|---|---|---|
+| 1 | Constructor del baseline difiere entre PDF y API real | Usar contrato real: `RuleBasedTriageClassifier(strategy="heuristic_baseline")`; no `strategy_name` ni cambio de API. Diferencia con PDF registrada explícitamente. |
+| 2 | Estrategia esperada / separación baseline-agente | Las 10 etiquetas quedan fijas antes de inferencia; cada caso espera `expected_agent_strategy="langgraph_agent"`. `heuristic_baseline` (baseline) y `heuristic_fallback` se marcan como incumplimiento/degradación no aceptable por `domain_contract_and_strategy`. |
+| 3 | Contexto recuperado visible para el juez | Un observador eval-only por predicción envuelve `semantic_store.search_similar`, conserva coincidencias reales (`dataclasses.asdict`) y filtra solo IDs presentes en `result.similar_incident_ids`; un agente/observador por predicción evita mezcla. |
+| 4 | Modelo/configuración del juez | `build_triage_rationale_judge(model=None)` default `gemini-2.5-flash`, prioriza `GEMINI_JUDGE_MODEL`; modelo efectivo registrado por corrida. Sin modelo/credenciales/conectividad no se fabrican resultados. |
+| 5 | Etiquetas humanas y bloqueo de desarrollo | Las 10 etiquetas del golden dataset permanecen fijas. Calibración humana (`yes/no`) se solicitará después de corrida real, se documentará aparte y **no bloquea** desarrollo/plan/suite offline. No se crea `EVALS_LOG.md` de relleno. |
+
+No se atribuyen respuestas al usuario; se registran como decisiones técnicas de clarificación.
+
+## Secciones tocadas
+
+- `## Clarifications` (nueva sesión con 5 bullets).
+- `## Requisitos funcionales` (FR-009/FR-010/FR-012 ajustados; FR-017 corregido tipográficamente; FR-019 agregado para fijar etiquetas y no-bloqueo de calibración humana).
+- Sin cambios en escenarios BDD, alcance, entidades ni criterios de éxito (ya coherentes).
+
+## Checklist de calidad
+
+- `specs/006-triage-agent-evals/checklists/requirements.md`: revalidado; **sin cambios de estado** (14/14 ítems pasando, 0 regresiones, 0 pendientes).
+- Marcadores `[NEEDS CLARIFICATION]`: ninguno.
+
+## Cobertura de ambigüedades
+
+| Categoría | Estado |
+|---|---|
+| Functional Scope & Behavior | Clear |
+| Domain & Data Model | Clear |
+| Interaction & UX Flow | Clear (no UI; flujo de evaluación definido) |
+| Non-Functional Quality Attributes | Resolved (offline/determinismo/trazabilidad/aislamiento) |
+| Integration & External Dependencies | Resolved (contratos reales, MLflow/db-eval aislados, sin tocar runtime) |
+| Edge Cases & Failure Handling | Clear |
+| Constraints & Tradeoffs | Resolved (constructor `strategy`, no cambios en `src/`, no resultados simulados) |
+| Terminology & Consistency | Clear |
+| Completion Signals | Clear |
+| Misc / Placeholders | Clear |
+
+**Deferred (fuera de esta fase, por diseño):** ejecución viva Gemini/MLflow/db-eval, calibración humana real y `EVALS_LOG.md` con evidencia (explícitamente posteriores, no bloqueantes).
+
+## Recomendación
+
+Proceder a `/speckit.plan` (no ejecutado). No se ejecutaron handoffs automáticos.

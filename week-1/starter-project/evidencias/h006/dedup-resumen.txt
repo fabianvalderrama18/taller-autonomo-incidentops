@@ -1,0 +1,9 @@
+Comparación real de deduplicación recuperada de MLflow (corridas 2026-12-10).
+dedup_heuristic_baseline | 3d969d708d8e4c929c0cbc9882684970
+dedup_rationale_groundedness/mean = 0.875
+duplicate_decision_exact/mean = 0.875
+short_circuit_strategy/mean = 0.0
+dedup_langgraph_agent | d9a394d9dcf946caaa1b5c649243df40
+dedup_rationale_groundedness/mean = 1.0
+duplicate_decision_exact/mean = 1.0
+short_circuit_strategy/mean = 0.75

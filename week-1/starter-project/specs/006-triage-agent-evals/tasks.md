@@ -167,10 +167,10 @@
 **Traceability**: FR-011, FR-015, FR-016, SC-004; `quickstart.md`.
 **Precondiciones**: T042-T045 completadas; perfil `eval` activo; `EVAL_DATABASE_URL` válida; credenciales/modelos reales disponibles.
 
-- [ ] T046 Levantar entorno real aislado `db-eval` y MLflow (`docker compose --profile eval up -d db-eval mlflow`) y capturar evidencia operativa en `EVALS_LOG.md` (sin secretos)
-- [ ] T047 Ejecutar corrida real comparativa `uv run --env-file .env python -m evals.run_triage_eval` y capturar salida en `EVALS_LOG.md`
-- [ ] T048 Verificar en MLflow UI/inspector las corridas `triage_rules_baseline` y `triage_langgraph_agent` del experimento `incidentops-triage-evals` y registrar métricas en `EVALS_LOG.md`
-- [ ] T049 Exportar/adjuntar evidencia de trazas y contexto recuperado (inspector/CLI) para los 10 casos en `EVALS_LOG.md` o artefacto referenciado desde `EVALS_LOG.md`
+- [x] T046 Levantar entorno real aislado `db-eval` y MLflow (`docker compose --profile eval up -d db-eval mlflow`) y capturar evidencia operativa en `EVALS_LOG.md` (sin secretos)
+- [x] T047 Ejecutar corrida real comparativa `uv run --env-file .env python -m evals.run_triage_eval` y capturar salida en `EVALS_LOG.md`
+- [x] T048 Verificar en MLflow UI/inspector las corridas `triage_rules_baseline` y `triage_langgraph_agent` del experimento `incidentops-triage-evals` y registrar métricas en `EVALS_LOG.md`
+- [x] T049 Exportar/adjuntar evidencia de trazas y contexto recuperado (inspector/CLI) para los 10 casos en `EVALS_LOG.md` o artefacto referenciado desde `EVALS_LOG.md`
 
 **Checkpoint**: Evidencia real disponible. No completar si falta configuración real.
 
@@ -182,10 +182,10 @@
 **Traceability**: FR-019, Constitución VII (calibración pendiente real), `quickstart.md`.
 **Precondiciones**: T048-T049 completadas; usuario entrega 10 veredictos humanos reales.
 
-- [ ] T050 Solicitar al usuario los 10 veredictos humanos reales (`yes/no`) para los casos TRIAGE-01..TRIAGE-10 de `triage_langgraph_agent` y registrarlos en `EVALS_LOG.md`
-- [ ] T051 Comparar veredictos humanos vs juez `triage_rationale_quality` y completar matriz de confusión 2x2 en `EVALS_LOG.md`
-- [ ] T052 Calcular acuerdo simple `(TP+TN)/10` y análisis de falsos positivos/negativos (Kappa opcional) en `EVALS_LOG.md`
-- [ ] T053 Redactar propuesta concreta de mejora de rúbrica del juez basada en desacuerdos observados en `EVALS_LOG.md`
+- [x] T050 Solicitar al usuario los 10 veredictos humanos reales (`yes/no`) para los casos TRIAGE-01..TRIAGE-10 de `triage_langgraph_agent` y registrarlos en `EVALS_LOG.md`
+- [x] T051 Comparar veredictos humanos vs juez `triage_rationale_quality` y completar matriz de confusión 2x2 en `EVALS_LOG.md`
+- [x] T052 Calcular acuerdo simple `(TP+TN)/10` y análisis de falsos positivos/negativos (Kappa opcional) en `EVALS_LOG.md`
+- [x] T053 Redactar propuesta concreta de mejora de rúbrica del juez basada en desacuerdos observados en `EVALS_LOG.md`
 
 **Checkpoint**: Calibración humana real documentada; no autocompletada.
 
@@ -196,8 +196,8 @@
 **Purpose**: Consolidar evidencia y entregar sin alterar histórico.
 **Traceability**: `quickstart.md`, requisitos de entrega H006.
 
-- [ ] T054 Completar `EVALS_LOG.md` con datos reales (modelos, URI, métricas, observaciones, calibración humana y comandos ejecutados) sin secretos
-- [ ] T055 Revisar consistencia final de artefactos H006 (`docs/ROADMAP.md`, ADR-008, `.specify/memory/constitution.md`, `specs/006-triage-agent-evals/*`, `evals/*`, `tests/*`, `EVALS_LOG.md`) y preparar entrega/publicación
+- [x] T054 Completar `EVALS_LOG.md` con datos reales (modelos, URI, métricas, observaciones, calibración humana y comandos ejecutados) sin secretos
+- [x] T055 Revisar consistencia final de artefactos H006 (`docs/ROADMAP.md`, ADR-008, `.specify/memory/constitution.md`, `specs/006-triage-agent-evals/*`, `evals/*`, `tests/*`, `EVALS_LOG.md`) y preparar entrega/publicación
 
 **Checkpoint**: H006 listo para cierre solo cuando exista evidencia real y calibración humana.
 
@@ -298,3 +298,7 @@ Task: "T039 [US4] log_params y --skip-judge en evals/run_triage_eval.py"
 - `[P]` = paralelizable sin conflicto de dependencia.
 - Cada historia conserva prueba BDD 1:1 trazable al escenario del `spec.md`.
 - Las tareas de ejecución real, calibración humana y publicación permanecen pendientes hasta evidencia real.
+
+## Cierre verificado — 2026-12-11
+
+T046–T055 completadas con servicios reales, dos corridas completas de triaje, diez veredictos humanos confirmados y matriz calculada. Evidencias y análisis en `EVALS_LOG.md`. La entrega del enlace en Classroom queda a cargo del estudiante.

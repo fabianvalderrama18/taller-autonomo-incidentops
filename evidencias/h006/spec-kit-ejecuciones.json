@@ -1,0 +1,58 @@
+[
+  {
+    "fase": "adr-writer",
+    "inicio_utc": "2026-12-10T12:56:57.980000+00:00",
+    "fin_utc": "2026-12-10T12:59:01.908000+00:00",
+    "session_id": "ses_d9ff8c725ffeq1gKVgDMb1r1Nk",
+    "evidencia": "eventos de OpenCode; finalización registrada"
+  },
+  {
+    "fase": "/speckit.constitution",
+    "inicio_utc": "2026-12-10T12:59:26.426000+00:00",
+    "fin_utc": "2026-12-10T13:01:46.498000+00:00",
+    "session_id": "ses_d9ff68ac7ffeb2mO6RWWgyqZBM",
+    "evidencia": "eventos de OpenCode; finalización registrada"
+  },
+  {
+    "fase": "/speckit.specify",
+    "inicio_utc": "2026-12-10T13:02:14.221901+00:00",
+    "fin_utc": "2026-12-10T13:07:21.665004+00:00",
+    "session_id": "ses_d9ff3e3bdffeQ0cyIV40VlNQuX",
+    "exit_code": 0
+  },
+  {
+    "fase": "/speckit.clarify",
+    "inicio_utc": "2026-12-10T19:08:50.502528+00:00",
+    "fin_utc": "2026-12-10T19:11:50.612666+00:00",
+    "session_id": "ses_d9ff3e3bdffeQ0cyIV40VlNQuX",
+    "exit_code": 0
+  },
+  {
+    "fase": "/speckit.plan",
+    "inicio_utc": "2026-12-10T19:11:50.789232+00:00",
+    "fin_utc": "2026-12-10T19:15:50.392844+00:00",
+    "session_id": "ses_d9ff3e3bdffeQ0cyIV40VlNQuX",
+    "exit_code": 0
+  },
+  {
+    "fase": "/speckit.tasks",
+    "inicio_utc": "2026-12-10T19:15:50.475034+00:00",
+    "fin_utc": "2026-12-10T19:18:59.279349+00:00",
+    "session_id": "ses_d9ff3e3bdffeQ0cyIV40VlNQuX",
+    "exit_code": 0
+  },
+  {
+    "fase": "/speckit.analyze",
+    "inicio_utc": "2026-12-10T19:18:59.323279+00:00",
+    "fin_utc": "2026-12-10T19:22:13.537963+00:00",
+    "session_id": "ses_d9ff3e3bdffeQ0cyIV40VlNQuX",
+    "exit_code": 0
+  },
+  {
+    "fase": "/speckit.implement",
+    "inicio_utc": "2026-12-10T19:23:43.201000+00:00",
+    "fin_utc": "2026-12-10T19:31:04.116000+00:00",
+    "session_id": "ses_d9e96b7eeffesE4FjnK69Vemc5",
+    "evidencia": "eventos de OpenCode; finalización registrada"
+  }
+]

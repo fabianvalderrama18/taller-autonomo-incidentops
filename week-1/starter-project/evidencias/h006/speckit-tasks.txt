@@ -1,0 +1,49 @@
+## Fase aplicada (solo `/speckit.tasks`)
+
+- Comando aplicado: `.opencode/commands/speckit.tasks.md` (sin hooks: no existe `.specify/extensions.yml`).
+- Scripts SpecKit ejecutados: `.specify/scripts/bash/check-prerequisites.sh --json` y `.specify/scripts/bash/setup-tasks.sh --json`.
+- Fuentes cargadas: `specs/006-triage-agent-evals/plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/triage-eval-contract.md`, `quickstart.md`, `.specify/memory/constitution.md` (v2.3.0), `/tmp/h006-requisitos.txt` y contexto del PDF indicado.
+- Restricciones respetadas: sin subagentes, sin credenciales/.env, sin red, sin Git/remotos, sin Gemini/Docker; no se modificaron `src/`, `evals/`, `tests/` ni históricos/runtime. Solo se generó `tasks.md`.
+
+## Artefacto generado
+
+- `specs/006-triage-agent-evals/tasks.md`
+
+## Resumen de tareas
+
+- **Total**: 55 tareas (`T001`–`T055`)
+- **Completadas**: 8 (solo documentación/artefactos SpecKit ya creados: `T001`–`T008`)
+- **Pendientes**: 47 (toda implementación offline, verificación, ejecución real, calibración humana y publicación)
+
+### Conteo por historia de usuario
+
+- **US1** (P1, MVP): 6 tareas (`T014`–`T019`)
+- **US2** (P1): 6 tareas (`T020`–`T025`)
+- **US3** (P2): 5 tareas (`T026`–`T030`)
+- **US4** (P2): 11 tareas (`T031`–`T041`)
+- **Setup/Foundational/Verificación/Cierre**: 27 tareas (8 completadas, 19 pendientes)
+
+### Trazabilidad BDD 1:1 (spec → tasks)
+
+- Escenario 1 → `T014` / `test_bdd_conjunto_dorado_completo_y_coherente_para_comparar_el_triaje`
+- Escenario 2 → `T020` / `test_bdd_coincidencia_exacta_de_severidad_y_equipo_distingue_aciertos_y_desaciertos`
+- Escenario 3 → `T021` / `test_bdd_contrato_de_dominio_detecta_literales_invalidos_y_respaldo_heuristico`
+- Escenario 4 → `T026` / `test_bdd_juez_de_justificacion_queda_configurado_sin_llamadas_externas`
+- Escenario 5 → `T031` / `test_bdd_corridas_comparativas_registran_baseline_y_agente_con_contexto_aislado`
+
+## Dependencias y alcance operativo
+
+- Orden: Setup docs (hecho) → Foundational → US1/US2/US3 → US4 → Verificación offline → Ejecución real → Calibración humana (10 veredictos `yes/no` reales del usuario, posterior a corrida real) → Publicación/cierre.
+- Separación explícita incluida en fases: **implementación offline** (Phases 2–6), **verificación offline** (Phase 7), **ejecución real** (Phase 8), **calibración humana** (Phase 9), **publicación/cierre** (Phase 10).
+- Oportunidades paralelas identificadas: T004–T007 (verificación docs), T010–T012 (esqueletos), T022–T023 (scorers, con coordinación por archivo), US2/US3 tras Phase 2.
+
+## Validación de formato
+
+- Todas las tareas siguen el formato requerido: checkbox + ID + `[P]` opcional + `[USn]` en fases de historia + descripción con ruta de archivo/artefacto.
+- Sin tareas de código ejecutadas; no se marcaron `[x]` tareas de implementación/corrida/calibración/publicación.
+
+## Sugerencia MVP
+
+MVP offline: completar Phase 2 + US1 + US2 y validar con `T014`, `T020`, `T021` (dataset dorado + scorers deterministas), antes de juez/runner y antes de cualquier corrida real.
+
+**Siguiente fase sugerida**: `/speckit.analyze` (no ejecutado). No se ejecutaron handoffs automáticos.

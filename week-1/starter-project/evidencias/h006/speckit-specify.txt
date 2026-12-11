@@ -1,0 +1,38 @@
+## Fase aplicada (solo `/speckit.specify`)
+
+- Skill activada: `.opencode/skills/bdd-acceptance/SKILL.md`.
+- Fuentes leídas: `/tmp/h006-requisitos.txt`, `/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/pdfs/autonomo-evals.txt`, constitución vigente (`.specify/memory/constitution.md`, v2.3.0) y ADR-008 canónico (`docs/adr/008-plataforma-evaluacion-agentes-mlflow.md`; alias `docs/adr/006-plataforma-evaluacion-agentes-mlflow.md` confirmado por constitución/estructura existente).
+- No se ejecutaron hooks (no existe `.specify/extensions.yml`). No se cambió rama ni numeración. No se usaron subagentes, red, Git/remotos, credenciales/.env, Gemini ni Docker. No se modificaron `src/`, `evals/`, `tests/` ni evidencias/históricos.
+
+## Artefactos creados/actualizados
+
+- `SPECIFY_FEATURE_DIRECTORY`: `specs/006-triage-agent-evals`
+- `SPEC_FILE`: `specs/006-triage-agent-evals/spec.md`
+- Checklist: `specs/006-triage-agent-evals/checklists/requirements.md`
+- Puntero SpecKit actualizado: `.specify/feature.json` -> `specs/006-triage-agent-evals`
+
+## Cobertura de la especificación
+
+- 4 historias de usuario priorizadas (P1/P2), escenarios de aceptación independientes y casos límite.
+- 18 requisitos funcionales concretos (`FR-001`..`FR-018`) cubriendo alcance estricto, golden dataset de 10 casos (IDs, textos/fuentes exactas, etiquetas fijas, cobertura 4 severidades/4 equipos), 4 scorers/juez (`severity_exact_match`, `team_exact_match`, `domain_contract_and_strategy`, `build_triage_rationale_judge`/`triage_rationale_quality`), runner MLflow/`db-eval` aislado, observador de contexto recuperado real por predicción, `mlflow.trace`, parámetros trazables, `--skip-judge`, prohibición de resultados simulados y restricciones offline de pruebas.
+- 5 escenarios BDD en `spec.md`, mapeados 1:1 a `test_bdd_*`:
+  1. `test_bdd_conjunto_dorado_completo_y_coherente_para_comparar_el_triaje`
+  2. `test_bdd_coincidencia_exacta_de_severidad_y_equipo_distingue_aciertos_y_desaciertos`
+  3. `test_bdd_contrato_de_dominio_detecta_literales_invalidos_y_respaldo_heuristico`
+  4. `test_bdd_juez_de_justificacion_queda_configurado_sin_llamadas_externas`
+  5. `test_bdd_corridas_comparativas_registran_baseline_y_agente_con_contexto_aislado`
+- Sin marcadores `[NEEDS CLARIFICATION]`.
+
+## Resultado de checklist de calidad
+
+| Categoría | Estado | Nota |
+|---|---:|---|
+| Content Quality | Pass | Historias/criterios orientados a valor y resultado observable. |
+| Requirement Completeness | Pass | Requisitos testeables, sin ambigüedades pendientes, alcance acotado. |
+| Feature Readiness | Pass | Criterios medibles y escenarios BDD 1:1 listos para planificación. |
+
+**Nota de validación (iteración 1)**: se conservaron detalles técnicos contractuales exigidos por el hito (rutas, nombres de funciones/scorers/pruebas, literales/parámetros) en Requisitos y bloques de detalle técnico BDD; no hay implementación de código.
+
+## Listo para la siguiente fase
+
+Especificación lista para `/speckit.clarify` o `/speckit.plan` (no ejecutados). Queda pendiente, para fases posteriores con evidencia real: implementación, suite offline/Ruff, corridas en vivo, calibración humana y `EVALS_LOG.md`.

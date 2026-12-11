@@ -1,0 +1,85 @@
+## Specification Analysis Report
+
+**Alcance (solo lectura):** `.specify/memory/constitution.md` (v2.3.0), `docs/adr/008-plataforma-evaluacion-agentes-mlflow.md` (canónico; alias ADR-006 existente), `specs/006-triage-agent-evals/spec.md`, `plan.md`, `tasks.md` (+ `research.md`, `data-model.md`, `contracts/triage-eval-contract.md`, `quickstart.md`, `checklists/requirements.md`) contrastados con `/tmp/h006-requisitos.txt` y el PDF extraído indicado (`/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/pdfs/autonomo-evals.txt`).  
+**Sin modificaciones.** Sin subagentes, sin credenciales/.env, sin red/Git remoto, sin Gemini/Docker. No se modificaron runtime/evals/tests/históricos.
+
+| ID | Category | Severity | Location(s) | Summary | Recommendation |
+|----|----------|----------|-------------|---------|----------------|
+| I1 | Inconsistency | HIGH | `spec.md` L21, L102, L171 vs `contracts/triage-eval-contract.md` L49, `plan.md` L116, `tasks.md` T027, `/tmp/h006-requisitos.txt` (firma) | La firma del juez es inconsistente: spec usa `build_triage_rationale_judge(judge_model=None)`; requisitos/contrato/plan/tasks usan `model=None`. Puede generar implementación con API distinta a la exigida. | Normalizar spec a `model=None` en Clarificación Q4, FR-010 y escenario 4; mantener coherencia con contrato/plan/tasks. |
+| U1 | Underspecification | MEDIUM | `spec.md` FR-005/L97,L147; `tasks.md` T018; `data-model.md` (`inputs.raw_text` exacto) | El caso 10 fija criterio semántico pero no el texto literal final `raw_text`. Los casos 01–09 sí tienen fuente textual exacta. Riesgo de variación no reproducible. | Fijar en spec el `raw_text` literal exacto del caso 10 (o una cadena canónica única) antes de implementar. |
+| C1 | Coverage/Consistency | MEDIUM | `spec.md` FR-001 (“ajuste mínimo permitido”), `plan.md` L67/L131 (“solo si necesario”), `tasks.md` T041 (“Realizar ajuste mínimo…”) | T041 vuelve obligatorio un cambio que requisitos/spec/plan definen como opcional/condicional (“Puede ajustar…”). Puede introducir modificación innecesaria en `evals/inspect_eval.py`. | Reescribir T041 como condicional: aplicar solo si la inspección de triaje no queda cubierta; conservar comportamiento de dedup. |
+| C2 | Coverage gap | MEDIUM | `tasks.md` T033-T035, T041; `spec.md` FR-013/FR-014; `/tmp/h006-requisitos.txt` (observador por predicción, trazas, inspector) | T033 no explicita “un observador por predicción” (solo T034/T031 lo implican) y no hay tarea explícita para validar el wrapper `mlflow.trace`/contexto por caso en prueba fuera del BDD 5. Riesgo de contaminación de contexto o pérdida de traza. | Añadir aceptación explícita en T033/T034/T031: “instancia nueva por predicción” y aserción de `mlflow.trace` + `retrieved_context` filtrado por `similar_incident_ids`. |
+| A1 | Ambiguity | LOW | `spec.md` FR-010, Scenario 4; `contracts/triage-eval-contract.md` rúbrica | FR-010 exige fundamentación en “fragmentos recuperados” pero no nombra el campo `retrieved_context`; el contrato/plan sí. Pequeña ambigüedad de mapeo inputs/outputs para el juez. | Alinear wording de FR-010/escenario 4 con “`outputs.retrieved_context` (fragmentos reales recuperados)”. |
+| I2 | Inconsistency (menor) | LOW | `plan.md` L100-105 (`/speckit.plan`), `spec.md` L12 (dice “sin alterar comportamiento de inspección…” pero ajuste es permitido) | Plan incluye “contrato del runner (`--skip-judge`...)” en texto de contrato pero el detalle está disperso; no bloquea. Además hay ligera tensión textual “sin alterar comportamiento” vs “ajuste mínimo permitido” (ya aclarado por FR-001). | Solo aclaración editorial en fase de spec/plan futura si se tocan documentos. |
+
+## Coverage Summary Table
+
+| Requirement Key | Has Task? | Task IDs | Notes |
+|-----------------|-----------|----------|-------|
+| FR-001 (alcance estricto, sin `src/`) | Yes | T009, T038, T041, T045 | Cubre límite de archivos; T041 debe hacerse condicional (C1). |
+| FR-002 (10 casos, IDs/metadata/campos) | Yes | T014, T015, T019 | Cubierto por BDD dataset + creación. |
+| FR-003 (textos exactos 01–07) | Yes | T016, T014 | Fuente `data/sample_incidents.json`. |
+| FR-004 (08–09 CASES[1]/[4], IDs exclusivos) | Yes | T017, T014 | Fuente `scripts/verify_triage_live.py`. |
+| FR-005 (caso 10 Ingress P1 Platform-SRE) | Yes | T018, T014 | Texto literal final no fijado en spec (U1). |
+| FR-006 (cobertura 4x4, etiquetas fijas) | Yes | T014, T019 | Cubierto. |
+| FR-007 (`severity_exact_match`) | Yes | T020, T022, T025 | BDD + implementación. |
+| FR-008 (`team_exact_match`) | Yes | T020, T023, T025 | BDD + implementación. |
+| FR-009 (`domain_contract_and_strategy`) | Yes | T021, T024, T025 | Incluye literal inválido/fallback. |
+| FR-010 (juez configurable, mean, Literal yes/no) | Yes | T026, T027, T028, T029, T030 | Firma en spec inconsistente (I1). |
+| FR-011 (prepare_eval_environment, 2 corridas) | Yes | T031, T036, T037, T038 | Cubierto. |
+| FR-012 (baseline contrato real, agente timeout 10) | Yes | T036, T037, T009 | Respeta `strategy="heuristic_baseline"`. |
+| FR-013 (observador eval-only, sin mezcla contexto) | Yes | T031, T033, T034 | Falta explicitar “por predicción” en T033 (C2). |
+| FR-014 (`predict_fn` kwargs + trace + payload) | Yes | T031, T034, T035 | Cubierto; validar trace explícito en prueba (C2). |
+| FR-015 (`log_params` + metadatos) | Yes | T032, T039, T048 | Cubierto. |
+| FR-016 (no `src/`, no simulación, inyectable) | Yes | T013, T040, T045, T046-T049 | Cubierto. |
+| FR-017 (tests offline, 5 BDD 1:1) | Yes | T012, T014, T020, T021, T026, T031, T042-T044 | Cubierto. |
+| FR-018 (no alterar pruebas/evidencia histórica) | Yes | T044, T045 | Cubierto. |
+| FR-019 (10 etiquetas fijas; calibración humana real posterior) | Yes | T019, T050-T053 | Correctamente pendiente/bloqueada por usuario real. |
+| SC-001..SC-005 | Yes | T014, T020-T021, T026, T031, T042-T044 | Medibles y trazables. |
+| Req. usuario: no EVALS_LOG de relleno / no afirmar live | Yes (por ausencia) | T046-T055 pendientes; ningún T marcado done | Conforme: no existe `EVALS_LOG.md` creado en esta fase. |
+| Req. usuario: no tocar `src/`/deps/infra/evals/tests/runtime ahora | Yes | T045 + restricciones en tasks | Plan/tareas lo respetan; ejecución real queda pendiente. |
+
+## Constrained-Field Coverage (when applicable)
+
+`data-model.md` define entidades/campos canónicos (p. ej. `TriageGoldenCase.case_id`, `TriageGoldenCase.inputs.raw_text`, `TriageGoldenCase.expectations.expected_agent_strategy`, `TriagePrediction.retrieved_context`, `RetrievedContextItem.incident_id`). Las tareas implementadoras citan explícitamente `data-model.md`/campos relevantes en US1 y US4 (T015, T033-T034), y el contrato complementa firmas. No se detectaron contradicciones campo-a-campo con el modelo canónico.
+
+| Field (`Entity.field`) | Canonical Location | Implementing Task IDs | Coverage / Consistency Notes |
+|------------------------|--------------------|-----------------------|------------------------------|
+| `TriageGoldenCase.inputs.raw_text` | `data-model.md` L14-L21 | T015-T018 | Cobertura presente; falta literal canónico del caso 10 (U1). |
+| `TriageGoldenCase.expectations.expected_agent_strategy` | `data-model.md` L18-L26 | T015, T019, T024 | Consistente (`langgraph_agent`). |
+| `TriagePrediction.retrieved_context` | `data-model.md` L41-L42 | T033-T035, T031 | Consistente; reforzar aislamiento por predicción (C2). |
+| `RetrievedContextItem.incident_id` | `data-model.md` L49-L60 | T033, T034 | Consistente con filtro por `similar_incident_ids`. |
+
+## Constitution Alignment Issues
+
+No se detectaron violaciones CRÍTICAS de MUST constitucional.
+
+- **Alineado (PASS):** evaluación confinada a `evals/` (VII), sin tocar `src/` (I/II/VII), juez configurable y calibración humana pendiente real/no simulada (VII), pruebas offline (V), sin secretos/credenciales en artefactos, ADR-008 como registro canónico (alias 006 aclarado), baseline/fallback determinista no relajado (VI).
+- **Observación no violatoria:** T046-T055 incluyen acciones de ejecución real/publicación pero están correctamente **pendientes** y condicionadas a evidencia real; no contradicen “no ejecutar ahora”.
+
+## Unmapped Tasks
+
+- T001-T008: mapeadas a Setup documental (artefactos ya creados).  
+- T009: fundacional (habilita FR-011/FR-012/FR-016), sin FR directo único.  
+- T042-T045: verificación offline transversal (FR-016/FR-017/FR-018/SC).  
+- T046-T055: ejecución real/calibración/publicación (FR-015/FR-016/FR-019, Constitución VII), correctamente pendientes.
+
+## Metrics
+
+- Total Requirements (FR+SC): 24
+- Total Tasks: 55
+- Coverage % (requirements with >=1 task): 100% (24/24)
+- Ambiguity Count: 1
+- Duplication Count: 0
+- Critical Issues Count: 0
+
+## Next Actions
+
+- No hay CRITICAL: se puede pasar a `/speckit.implement` **solo** para la fase offline permitida, manteniendo pendientes ejecución real/calibración/publicación.
+- Resolver antes o al inicio de implementación (recomendado): **I1** (firma `model=None` en spec) y **C1** (T041 condicional) para evitar desvío de contrato/cambios innecesarios.
+- Aclaraciones útiles: **U1** fijar texto literal del caso 10; **C2** explicitar aislamiento por predicción en T033/T034.
+- Sugerencias de comandos (manuales, no aplicadas): `/speckit.specify` o edición manual de `spec.md` para I1/U1/A1; edición manual de `tasks.md` para C1/C2; luego `/speckit.implement`.
+
+## Remediation Offer
+
+¿Quieres que sugiera ediciones concretas de remediación para los 4 hallazgos principales (I1, U1, C1, C2)? No las aplicaré automáticamente.

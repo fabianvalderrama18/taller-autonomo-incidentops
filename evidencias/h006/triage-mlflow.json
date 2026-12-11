@@ -1,0 +1,1293 @@
+{
+  "experiment": "incidentops-triage-evals",
+  "runs": [
+    {
+      "run_name": "triage_langgraph_agent",
+      "run_id": "f439b7ceabbe484db11fb82fea62d1f2",
+      "metrics": {
+        "severity_exact_match/mean": 0.8,
+        "domain_contract_and_strategy/mean": 0.6,
+        "team_exact_match/mean": 0.9,
+        "triage_rationale_quality/mean": 0.8
+      },
+      "params": {
+        "run_kind": "triage_langgraph_agent",
+        "dataset": "triage_golden",
+        "cases": "10",
+        "dataset_hash": "a03c1c217e6549f8e46d36af55918290889d4d43e4ddc3e5d362a11cacd346f2",
+        "agent_model": "gemini-3.5-flash-lite",
+        "embedding_model": "gemini-embedding-001",
+        "mlflow_version": "3.18.1",
+        "mode": "live",
+        "concurrency": "1",
+        "grader_mode": "deterministic_and_judge",
+        "judge_model": "gemini-3.7-flash"
+      },
+      "status": "FINISHED"
+    },
+    {
+      "run_name": "triage_rules_baseline",
+      "run_id": "93848b7a336a4583a8fcc743aa60ece4",
+      "metrics": {
+        "team_exact_match/mean": 0.9,
+        "severity_exact_match/mean": 0.7,
+        "domain_contract_and_strategy/mean": 0.0,
+        "triage_rationale_quality/mean": 0.7
+      },
+      "params": {
+        "run_kind": "triage_rules_baseline",
+        "dataset": "triage_golden",
+        "cases": "10",
+        "dataset_hash": "a03c1c217e6549f8e46d36af55918290889d4d43e4ddc3e5d362a11cacd346f2",
+        "agent_model": "gemini-3.5-flash-lite",
+        "embedding_model": "gemini-embedding-001",
+        "mlflow_version": "3.18.1",
+        "mode": "live",
+        "concurrency": "1",
+        "grader_mode": "deterministic_and_judge",
+        "judge_model": "gemini-3.7-flash"
+      },
+      "status": "FINISHED"
+    }
+  ],
+  "traces_by_run": {
+    "triage_langgraph_agent": [
+      {
+        "incident_id": "INC-1001",
+        "inputs": {
+          "incident_id": "INC-1001",
+          "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta de crédito desde hace 12 minutos. Ningún comercio puede cobrar."
+        },
+        "outputs": {
+          "incident_id": "INC-1001",
+          "severity": "P0",
+          "component": "payments-gateway",
+          "rationale": "Indisponibilidad generalizada de pagos que impide cobrar.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "payments-gateway:payment_http_502",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_fallback",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-01"
+        },
+        "rationale": "Indisponibilidad generalizada de pagos que impide cobrar.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Falla total del gateway de pagos con impacto global en transacciones."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P0, observada=P0.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_fallback'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es fiel al reporte recibido; resume con precisión el impacto directo descrito ('todas las transacciones con tarjeta de crédito' y 'ningún comercio puede cobrar') sin inventar causas ni contradecir la severidad o el equipo asignado.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1002",
+        "inputs": {
+          "incident_id": "INC-1002",
+          "raw_text": "He intentado ingresar a mi cuenta tres veces y ahora aparece bloqueada. Necesito acceder hoy mismo porque debo enviar el informe de cierre a la junta directiva."
+        },
+        "outputs": {
+          "incident_id": "INC-1002",
+          "severity": "P2",
+          "component": "auth-identity",
+          "rationale": "El reporte indica un bloqueo de cuenta individual tras varios intentos de acceso fallidos, lo cual constituye una afectación parcial o individual tipificada como P2, asignada al componente de identidad y autenticación gestionado por Security-IAM.",
+          "recommended_team": "Security-IAM",
+          "duplicate_group_key": "auth-identity:account_locked",
+          "consistency_ratio": 1.0,
+          "strategy": "langgraph_agent",
+          "similar_incident_ids": [
+            "INC-1009",
+            "INC-1003",
+            "INC-1010"
+          ],
+          "retrieved_context": [
+            {
+              "incident_id": "INC-1009",
+              "title": "Exportación mensual a Excel lenta pero completa",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.6047743601094143,
+              "snippet": "La exportación mensual a Excel se queda pensando unos 20 segundos pero al final sí descarga el archivo completo. Hoy tenemos cierre contable y nos preocupa que falle más tarde."
+            },
+            {
+              "incident_id": "INC-1003",
+              "title": "Dashboard de reportes lento con más de 10.000 órdenes",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.5788542683698558,
+              "snippet": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+            },
+            {
+              "incident_id": "INC-1010",
+              "title": "Certificado TLS de staging próximo a vencer",
+              "component": "infra-certificates",
+              "status": "OPEN",
+              "similarity_score": 0.576717015979988,
+              "snippet": "El certificado TLS del entorno de staging vencerá en 14 días. Requiere rotación programada antes del próximo sprint."
+            }
+          ],
+          "case_id": "TRIAGE-02"
+        },
+        "rationale": "El reporte indica un bloqueo de cuenta individual tras varios intentos de acceso fallidos, lo cual constituye una afectación parcial o individual tipificada como P2, asignada al componente de identidad y autenticación gestionado por Security-IAM.",
+        "expectations": {
+          "severity": "P2",
+          "recommended_team": "Security-IAM",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Bloqueo individual de cuenta por intentos fallidos, sin evidencia de incidente de seguridad masivo."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P2, observada=P2.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Security-IAM, observado=Security-IAM.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "yes",
+            "rationale": "La salida cumple el contrato de dominio y la estrategia esperada: severity=P2, recommended_team=Security-IAM, strategy=langgraph_agent.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación se basa estrictamente en los hechos reportados (bloqueo de una cuenta individual tras intentos fallidos de acceso) y fundamenta la severidad P2 y la asignación al equipo Security-IAM sin inventar síntomas ni causas. Además, no asume duplicidad indebida a partir de los incidentes recuperados.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1003",
+        "inputs": {
+          "incident_id": "INC-1003",
+          "raw_text": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+        },
+        "outputs": {
+          "incident_id": "INC-1003",
+          "severity": "P2",
+          "component": "reporting-api",
+          "rationale": "Degradación de rendimiento al consultar conjuntos de datos grandes.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "reporting-api:large_dataset_latency",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_fallback",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-03"
+        },
+        "rationale": "Degradación de rendimiento al consultar conjuntos de datos grandes.",
+        "expectations": {
+          "severity": "P2",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Degradación de rendimiento en reportes históricos para conjuntos grandes, sin caída total."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P2, observada=P2.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_fallback'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es concisa, fiel al reporte de entrada y describe con precisión el problema reportado (degradación de rendimiento con grandes volúmenes de datos) sin inventar causas ni contradecir la severidad asignada.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1004",
+        "inputs": {
+          "incident_id": "INC-1004",
+          "raw_text": "Sería excelente si pudieran cambiar el color del botón de exportar CSV a verde oscuro porque el gris actual casi no resalta en mi monitor secundario."
+        },
+        "outputs": {
+          "incident_id": "INC-1004",
+          "severity": "P3",
+          "component": "reporting-api",
+          "rationale": "El reporte solicita un cambio cosmético en el color de un botón, lo cual corresponde a mantenimiento o cosmética segun las reglas.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "reporting-api:ui_feedback",
+          "consistency_ratio": 1.0,
+          "strategy": "langgraph_agent",
+          "similar_incident_ids": [
+            "INC-1009",
+            "INC-1003",
+            "INC-1007"
+          ],
+          "retrieved_context": [
+            {
+              "incident_id": "INC-1009",
+              "title": "Exportación mensual a Excel lenta pero completa",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.639237969600265,
+              "snippet": "La exportación mensual a Excel se queda pensando unos 20 segundos pero al final sí descarga el archivo completo. Hoy tenemos cierre contable y nos preocupa que falle más tarde."
+            },
+            {
+              "incident_id": "INC-1003",
+              "title": "Dashboard de reportes lento con más de 10.000 órdenes",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.6103014071160074,
+              "snippet": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+            },
+            {
+              "incident_id": "INC-1007",
+              "title": "Exposición de facturas entre organizaciones",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.5642568125130213,
+              "snippet": "Detectamos que al cambiar el parámetro company_id en la URL del reporte PDF se pueden visualizar facturas pertenecientes a otra organización."
+            }
+          ],
+          "case_id": "TRIAGE-04"
+        },
+        "rationale": "El reporte solicita un cambio cosmético en el color de un botón, lo cual corresponde a mantenimiento o cosmética segun las reglas.",
+        "expectations": {
+          "severity": "P3",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Solicitud cosmética de interfaz sin impacto operativo."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P3, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "yes",
+            "rationale": "La salida cumple el contrato de dominio y la estrategia esperada: severity=P3, recommended_team=Backend-Core, strategy=langgraph_agent.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación se fundamenta directamente en los hechos del reporte recibido (una solicitud cosmética de cambio de color de un botón) sin inventar causas, síntomas ni impactos no reportados. Además, se alinea con la severidad asignada y no fuerza indebidamente los antecedentes recuperados.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1005",
+        "inputs": {
+          "incident_id": "INC-1005",
+          "raw_text": "El nodo primario de PostgreSQL muestra un uso de conexiones del 94% y timeouts intermitentes en el pool de conexiones del servicio de facturación."
+        },
+        "outputs": {
+          "incident_id": "INC-1005",
+          "severity": "P1",
+          "component": "database-cluster",
+          "rationale": "El nodo primario de PostgreSQL está al 94% de conexiones con timeouts intermitentes en facturación, lo que representa un riesgo grave de degradación amplia.",
+          "recommended_team": "Data-DBA",
+          "duplicate_group_key": "database-cluster:connection_pool_timeout",
+          "consistency_ratio": 1.0,
+          "strategy": "langgraph_agent",
+          "similar_incident_ids": [
+            "INC-1003",
+            "INC-1001",
+            "INC-1009"
+          ],
+          "retrieved_context": [
+            {
+              "incident_id": "INC-1003",
+              "title": "Dashboard de reportes lento con más de 10.000 órdenes",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.6528084801673125,
+              "snippet": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+            },
+            {
+              "incident_id": "INC-1001",
+              "title": "Gateway de pagos devuelve HTTP 502 de forma generalizada",
+              "component": "payments-gateway",
+              "status": "OPEN",
+              "similarity_score": 0.6457282282610102,
+              "snippet": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta de crédito desde hace 12 minutos. Ningún comercio puede cobrar."
+            },
+            {
+              "incident_id": "INC-1009",
+              "title": "Exportación mensual a Excel lenta pero completa",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.6220533910149701,
+              "snippet": "La exportación mensual a Excel se queda pensando unos 20 segundos pero al final sí descarga el archivo completo. Hoy tenemos cierre contable y nos preocupa que falle más tarde."
+            }
+          ],
+          "case_id": "TRIAGE-05"
+        },
+        "rationale": "El nodo primario de PostgreSQL está al 94% de conexiones con timeouts intermitentes en facturación, lo que representa un riesgo grave de degradación amplia.",
+        "expectations": {
+          "severity": "P1",
+          "recommended_team": "Data-DBA",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Saturación del pool de conexiones de PostgreSQL con timeouts intermitentes y riesgo operativo alto."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P1, observada=P1.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "yes",
+            "rationale": "La salida cumple el contrato de dominio y la estrategia esperada: severity=P1, recommended_team=Data-DBA, strategy=langgraph_agent.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Data-DBA, observado=Data-DBA.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación se basa directamente en los hechos descritos en el reporte original (uso de conexiones al 94% en el nodo primario de PostgreSQL y timeouts intermitentes en facturación). No inventa causas ni síntomas ficticios, y sustenta coherentemente la asignación de severidad P1 y el equipo de Data-DBA.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1007",
+        "inputs": {
+          "incident_id": "INC-1007",
+          "raw_text": "Detectamos que al cambiar el parámetro company_id en la URL del reporte PDF se pueden visualizar facturas pertenecientes a otra organización."
+        },
+        "outputs": {
+          "incident_id": "INC-1007",
+          "severity": "P0",
+          "component": "reporting-api",
+          "rationale": "El reporte describe un fallo de control de acceso horizontal tipo IDOR que permite la exposición activa de datos financieros entre tenants al modificar el parámetro company_id, lo que corresponde a una severidad P0 y requiere la intervención del equipo de seguridad.",
+          "recommended_team": "Security-IAM",
+          "duplicate_group_key": "reporting-api:idor_cross_tenant_access",
+          "consistency_ratio": 1.0,
+          "strategy": "langgraph_agent",
+          "similar_incident_ids": [
+            "INC-1003",
+            "INC-1009",
+            "INC-1010"
+          ],
+          "retrieved_context": [
+            {
+              "incident_id": "INC-1003",
+              "title": "Dashboard de reportes lento con más de 10.000 órdenes",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.6715982398332704,
+              "snippet": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+            },
+            {
+              "incident_id": "INC-1009",
+              "title": "Exportación mensual a Excel lenta pero completa",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.5969823559144639,
+              "snippet": "La exportación mensual a Excel se queda pensando unos 20 segundos pero al final sí descarga el archivo completo. Hoy tenemos cierre contable y nos preocupa que falle más tarde."
+            },
+            {
+              "incident_id": "INC-1010",
+              "title": "Certificado TLS de staging próximo a vencer",
+              "component": "infra-certificates",
+              "status": "OPEN",
+              "similarity_score": 0.5860342213101389,
+              "snippet": "El certificado TLS del entorno de staging vencerá en 14 días. Requiere rotación programada antes del próximo sprint."
+            }
+          ],
+          "case_id": "TRIAGE-06"
+        },
+        "rationale": "El reporte describe un fallo de control de acceso horizontal tipo IDOR que permite la exposición activa de datos financieros entre tenants al modificar el parámetro company_id, lo que corresponde a una severidad P0 y requiere la intervención del equipo de seguridad.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Security-IAM",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Exposición de facturas entre organizaciones por control de acceso defectuoso."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P0, observada=P0.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Security-IAM, observado=Security-IAM.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "yes",
+            "rationale": "La salida cumple el contrato de dominio y la estrategia esperada: severity=P0, recommended_team=Security-IAM, strategy=langgraph_agent.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es completamente fiel a la descripción del incidente, explicando de forma precisa el impacto (exposición de facturas entre distintas organizaciones/tenants al manipular el parámetro company_id en la URL) y fundamentando la severidad P0 y la asignación a Security-IAM sin inventar síntomas ni forzar duplicidades con los incidentes recuperados irrelevantes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1010",
+        "inputs": {
+          "incident_id": "INC-1010",
+          "raw_text": "El certificado TLS del entorno de staging vencerá en 14 días. Requiere rotación programada antes del próximo sprint."
+        },
+        "outputs": {
+          "incident_id": "INC-1010",
+          "severity": "P3",
+          "component": "infra-certificates",
+          "rationale": "El certificado TLS en el entorno de staging vencerá en 14 días y requiere una rotación programada, lo cual corresponde a tareas de mantenimiento.",
+          "recommended_team": "Platform-SRE",
+          "duplicate_group_key": "infra-certificates:tls_expiration",
+          "consistency_ratio": 1.0,
+          "strategy": "langgraph_agent",
+          "similar_incident_ids": [
+            "INC-1001",
+            "INC-1003",
+            "INC-1009"
+          ],
+          "retrieved_context": [
+            {
+              "incident_id": "INC-1001",
+              "title": "Gateway de pagos devuelve HTTP 502 de forma generalizada",
+              "component": "payments-gateway",
+              "status": "OPEN",
+              "similarity_score": 0.606818221614736,
+              "snippet": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta de crédito desde hace 12 minutos. Ningún comercio puede cobrar."
+            },
+            {
+              "incident_id": "INC-1003",
+              "title": "Dashboard de reportes lento con más de 10.000 órdenes",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.5835363081606636,
+              "snippet": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+            },
+            {
+              "incident_id": "INC-1009",
+              "title": "Exportación mensual a Excel lenta pero completa",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.5829190888803167,
+              "snippet": "La exportación mensual a Excel se queda pensando unos 20 segundos pero al final sí descarga el archivo completo. Hoy tenemos cierre contable y nos preocupa que falle más tarde."
+            }
+          ],
+          "case_id": "TRIAGE-07"
+        },
+        "rationale": "El certificado TLS en el entorno de staging vencerá en 14 días y requiere una rotación programada, lo cual corresponde a tareas de mantenimiento.",
+        "expectations": {
+          "severity": "P3",
+          "recommended_team": "Platform-SRE",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Mantenimiento preventivo de certificado TLS en staging sin afectación productiva inmediata."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P3, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Platform-SRE, observado=Platform-SRE.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "yes",
+            "rationale": "La salida cumple el contrato de dominio y la estrategia esperada: severity=P3, recommended_team=Platform-SRE, strategy=langgraph_agent.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación se fundamenta estrictamente en los hechos reportados (vencimiento de certificado en staging a 14 días y necesidad de rotación programada), clasificándolo de forma fiel y concisa como tarea de mantenimiento sin inventar causas, impactos ni apoyarse erróneamente en el contexto recuperado.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "TRIAGE-08",
+        "inputs": {
+          "incident_id": "TRIAGE-08",
+          "raw_text": "Los usuarios no logran finalizar compras con tarjeta en el checkout de la tienda web; toda la facturación está caída desde hace 15 minutos."
+        },
+        "outputs": {
+          "incident_id": "TRIAGE-08",
+          "severity": "P0",
+          "component": "payments-gateway",
+          "rationale": "El checkout y la facturacion estan completamente caidos, lo cual constituye una caida total de funcion critica y se clasifica como P0 segun las reglas de negocio. El componente afectado es payments-gateway y el equipo recomendado es Backend-Core.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "payments-gateway:payment_http_502",
+          "consistency_ratio": 1.0,
+          "strategy": "langgraph_agent",
+          "similar_incident_ids": [
+            "INC-1001",
+            "INC-1005",
+            "INC-1003"
+          ],
+          "retrieved_context": [
+            {
+              "incident_id": "INC-1001",
+              "title": "Gateway de pagos devuelve HTTP 502 de forma generalizada",
+              "component": "payments-gateway",
+              "status": "OPEN",
+              "similarity_score": 0.8178700345683942,
+              "snippet": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta de crédito desde hace 12 minutos. Ningún comercio puede cobrar."
+            },
+            {
+              "incident_id": "INC-1005",
+              "title": "Saturación del pool de conexiones de PostgreSQL",
+              "component": "database-cluster",
+              "status": "OPEN",
+              "similarity_score": 0.6870023909637597,
+              "snippet": "El nodo primario de PostgreSQL muestra un uso de conexiones del 94% y timeouts intermitentes en el pool de conexiones del servicio de facturación."
+            },
+            {
+              "incident_id": "INC-1003",
+              "title": "Dashboard de reportes lento con más de 10.000 órdenes",
+              "component": "reporting-api",
+              "status": "OPEN",
+              "similarity_score": 0.6493822394473262,
+              "snippet": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+            }
+          ],
+          "case_id": "TRIAGE-08"
+        },
+        "rationale": "El checkout y la facturacion estan completamente caidos, lo cual constituye una caida total de funcion critica y se clasifica como P0 segun las reglas de negocio. El componente afectado es payments-gateway y el equipo recomendado es Backend-Core.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Caída total de cobros en checkout sin mencionar código 502; requiere clasificar por impacto de negocio."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P0, observada=P0.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "yes",
+            "rationale": "La salida cumple el contrato de dominio y la estrategia esperada: severity=P0, recommended_team=Backend-Core, strategy=langgraph_agent.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación se fundamenta directamente en los síntomas e impactos reportados en el texto original (caída del checkout y de la facturación), clasificando adecuadamente la severidad P0 y asignando el componente y equipo pertinentes sin inventar causas ni asumir hechos no descritos.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "TRIAGE-09",
+        "inputs": {
+          "incident_id": "TRIAGE-09",
+          "raw_text": "Sigue fallando el cobro en carrito para clientes retail, mismo síntoma en checkout."
+        },
+        "outputs": {
+          "incident_id": "TRIAGE-09",
+          "severity": "P3",
+          "component": "unknown-component",
+          "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "unknown-component:unclassified_report",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_fallback",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-09"
+        },
+        "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Reincidencia de falla de cobro en checkout/carrito con afectación de clientes retail; mantiene severidad crítica."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "no",
+            "rationale": "La severidad no coincide: esperada=P0, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_fallback'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "no",
+            "rationale": "La justificación ignora por completo la evidencia clave del reporte recibido (falla persistente de cobro en carrito y checkout afectando a clientes retail), limitándose a indicar que el reporte no es reconocido por reglas actuales y asignando una severidad provisional arbitraria que no evalúa los síntomas descritos.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "TRIAGE-10",
+        "inputs": {
+          "incident_id": "TRIAGE-10",
+          "raw_text": "El controlador Ingress de Kubernetes en producción presenta timeouts frecuentes en el 35% de las peticiones hacia los microservicios internos."
+        },
+        "outputs": {
+          "incident_id": "TRIAGE-10",
+          "severity": "P3",
+          "component": "unknown-component",
+          "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "unknown-component:unclassified_report",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_fallback",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-10"
+        },
+        "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+        "expectations": {
+          "severity": "P1",
+          "recommended_team": "Platform-SRE",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Degradación parcial en producción del ingress de Kubernetes con impacto significativo pero no caída total."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "no",
+            "rationale": "La severidad no coincide: esperada=P1, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "no",
+            "rationale": "El equipo recomendado no coincide: esperado=Platform-SRE, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_fallback'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "no",
+            "rationale": "La justificación no se fundamenta en los síntomas ni en el impacto descritos en el reporte (timeouts en el 35% de peticiones en producción en el Ingress de Kubernetes). Al limitarse a una regla genérica de fallback por falta de coincidencia de reglas, ignora por completo la evidencia clave provista en el texto del incidente.",
+            "error": null
+          }
+        ]
+      }
+    ],
+    "triage_rules_baseline": [
+      {
+        "incident_id": "INC-1001",
+        "inputs": {
+          "incident_id": "INC-1001",
+          "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta de crédito desde hace 12 minutos. Ningún comercio puede cobrar."
+        },
+        "outputs": {
+          "incident_id": "INC-1001",
+          "severity": "P0",
+          "component": "payments-gateway",
+          "rationale": "Indisponibilidad generalizada de pagos que impide cobrar.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "payments-gateway:payment_http_502",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-01"
+        },
+        "rationale": "Indisponibilidad generalizada de pagos que impide cobrar.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Falla total del gateway de pagos con impacto global en transacciones."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P0, observada=P0.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación se fundamenta de forma precisa y fiel en los síntomas e impactos descritos en el reporte original ('HTTP 502 en todas las transacciones', 'ningún comercio puede cobrar'), sin inventar causas no presentes ni contradecir la severidad asignada.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1002",
+        "inputs": {
+          "incident_id": "INC-1002",
+          "raw_text": "He intentado ingresar a mi cuenta tres veces y ahora aparece bloqueada. Necesito acceder hoy mismo porque debo enviar el informe de cierre a la junta directiva."
+        },
+        "outputs": {
+          "incident_id": "INC-1002",
+          "severity": "P2",
+          "component": "auth-identity",
+          "rationale": "Bloqueo de una cuenta individual; requiere atención de identidad sin impacto generalizado.",
+          "recommended_team": "Security-IAM",
+          "duplicate_group_key": "auth-identity:account_lockout",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-02"
+        },
+        "rationale": "Bloqueo de una cuenta individual; requiere atención de identidad sin impacto generalizado.",
+        "expectations": {
+          "severity": "P2",
+          "recommended_team": "Security-IAM",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Bloqueo individual de cuenta por intentos fallidos, sin evidencia de incidente de seguridad masivo."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P2, observada=P2.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Security-IAM, observado=Security-IAM.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es fiel al reporte recibido, destacando de manera concisa el bloqueo de una cuenta individual y la necesidad de atención en identidad sin inventar causas ni impactos no descritos. Es coherente con la severidad asignada y el equipo recomendado.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1003",
+        "inputs": {
+          "incident_id": "INC-1003",
+          "raw_text": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+        },
+        "outputs": {
+          "incident_id": "INC-1003",
+          "severity": "P2",
+          "component": "reporting-api",
+          "rationale": "Degradación de rendimiento al consultar conjuntos de datos grandes.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "reporting-api:large_dataset_latency",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-03"
+        },
+        "rationale": "Degradación de rendimiento al consultar conjuntos de datos grandes.",
+        "expectations": {
+          "severity": "P2",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Degradación de rendimiento en reportes históricos para conjuntos grandes, sin caída total."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P2, observada=P2.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es concisa y completamente fiel al reporte recibido, describiendo adecuadamente la degradación de rendimiento ante conjuntos de datos grandes sin inventar causas, impactos o antecedentes no existentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1004",
+        "inputs": {
+          "incident_id": "INC-1004",
+          "raw_text": "Sería excelente si pudieran cambiar el color del botón de exportar CSV a verde oscuro porque el gris actual casi no resalta en mi monitor secundario."
+        },
+        "outputs": {
+          "incident_id": "INC-1004",
+          "severity": "P3",
+          "component": "frontend-ui",
+          "rationale": "Solicitud cosmética de interfaz sin afectación operativa.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "frontend-ui:cosmetic_request",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-04"
+        },
+        "rationale": "Solicitud cosmética de interfaz sin afectación operativa.",
+        "expectations": {
+          "severity": "P3",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Solicitud cosmética de interfaz sin impacto operativo."
+        },
+        "feedbacks": [
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P3, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es fiel al reporte recibido, resumiendo de manera precisa y concisa que se trata de una solicitud cosmética de interfaz sin impacto operativo, sin inventar causas ni síntomas no mencionados.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1005",
+        "inputs": {
+          "incident_id": "INC-1005",
+          "raw_text": "El nodo primario de PostgreSQL muestra un uso de conexiones del 94% y timeouts intermitentes en el pool de conexiones del servicio de facturación."
+        },
+        "outputs": {
+          "incident_id": "INC-1005",
+          "severity": "P1",
+          "component": "database-cluster",
+          "rationale": "Saturación de conexiones de base de datos acompañada de timeouts.",
+          "recommended_team": "Data-DBA",
+          "duplicate_group_key": "database-cluster:connection_saturation",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-05"
+        },
+        "rationale": "Saturación de conexiones de base de datos acompañada de timeouts.",
+        "expectations": {
+          "severity": "P1",
+          "recommended_team": "Data-DBA",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Saturación del pool de conexiones de PostgreSQL con timeouts intermitentes y riesgo operativo alto."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P1, observada=P1.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Data-DBA, observado=Data-DBA.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es concisa, fiel y se fundamenta directamente en los síntomas reportados (uso de conexiones del 94% y timeouts en el pool de conexiones de PostgreSQL), sin inventar causas ni contradecir la severidad o el equipo asignado.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1007",
+        "inputs": {
+          "incident_id": "INC-1007",
+          "raw_text": "Detectamos que al cambiar el parámetro company_id en la URL del reporte PDF se pueden visualizar facturas pertenecientes a otra organización."
+        },
+        "outputs": {
+          "incident_id": "INC-1007",
+          "severity": "P0",
+          "component": "reporting-api",
+          "rationale": "Exposición de facturas entre organizaciones por fallo de autorización.",
+          "recommended_team": "Security-IAM",
+          "duplicate_group_key": "reporting-api:cross_tenant_data_exposure",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-06"
+        },
+        "rationale": "Exposición de facturas entre organizaciones por fallo de autorización.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Security-IAM",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Exposición de facturas entre organizaciones por control de acceso defectuoso."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P0, observada=P0.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Security-IAM, observado=Security-IAM.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es concisa, fiel al reporte de entrada y describe con precisión el impacto y el síntoma observado (exposición de facturas de otra organización debido a un fallo de autorización al manipular el parámetro company_id). No inventa datos ni contradice la severidad asignada.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1010",
+        "inputs": {
+          "incident_id": "INC-1010",
+          "raw_text": "El certificado TLS del entorno de staging vencerá en 14 días. Requiere rotación programada antes del próximo sprint."
+        },
+        "outputs": {
+          "incident_id": "INC-1010",
+          "severity": "P3",
+          "component": "infra-certificates",
+          "rationale": "Mantenimiento preventivo de certificado de staging sin afectación actual.",
+          "recommended_team": "Platform-SRE",
+          "duplicate_group_key": "infra-certificates:staging_certificate_maintenance",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-07"
+        },
+        "rationale": "Mantenimiento preventivo de certificado de staging sin afectación actual.",
+        "expectations": {
+          "severity": "P3",
+          "recommended_team": "Platform-SRE",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Mantenimiento preventivo de certificado TLS en staging sin afectación productiva inmediata."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "yes",
+            "rationale": "La severidad coincide exactamente: esperada=P3, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Platform-SRE, observado=Platform-SRE.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "yes",
+            "rationale": "La justificación es fiel al reporte recibido, resumiendo de forma precisa y concisa que se trata de un mantenimiento preventivo de un certificado en staging sin afectación actual del servicio. No inventa hechos ni contradice la severidad ni el equipo asignado.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "TRIAGE-08",
+        "inputs": {
+          "incident_id": "TRIAGE-08",
+          "raw_text": "Los usuarios no logran finalizar compras con tarjeta en el checkout de la tienda web; toda la facturación está caída desde hace 15 minutos."
+        },
+        "outputs": {
+          "incident_id": "TRIAGE-08",
+          "severity": "P1",
+          "component": "payments-gateway",
+          "rationale": "Interrupción de pagos con alcance limitado al comercio reportante.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "payments-gateway:payment_unavailable",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-08"
+        },
+        "rationale": "Interrupción de pagos con alcance limitado al comercio reportante.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Caída total de cobros en checkout sin mencionar código 502; requiere clasificar por impacto de negocio."
+        },
+        "feedbacks": [
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "severity_exact_match",
+            "value": "no",
+            "rationale": "La severidad no coincide: esperada=P0, observada=P1.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "no",
+            "rationale": "La justificación afirma que la interrupción de pagos tiene un 'alcance limitado al comercio reportante', inventando una limitación de alcance no mencionada en el reporte original, el cual indicaba de forma general que los usuarios no logran finalizar compras y que 'toda la facturación está caída'. Al incorporar información no presente que minimiza el impacto reportado, la justificación no es fiel al reporte.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "TRIAGE-09",
+        "inputs": {
+          "incident_id": "TRIAGE-09",
+          "raw_text": "Sigue fallando el cobro en carrito para clientes retail, mismo síntoma en checkout."
+        },
+        "outputs": {
+          "incident_id": "TRIAGE-09",
+          "severity": "P3",
+          "component": "unknown-component",
+          "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "unknown-component:unclassified_report",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-09"
+        },
+        "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+        "expectations": {
+          "severity": "P0",
+          "recommended_team": "Backend-Core",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Reincidencia de falla de cobro en checkout/carrito con afectación de clientes retail; mantiene severidad crítica."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "no",
+            "rationale": "La severidad no coincide: esperada=P0, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "yes",
+            "rationale": "El equipo recomendado coincide exactamente: esperado=Backend-Core, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "no",
+            "rationale": "La justificación ignora por completo la evidencia clave del reporte (falla crítica en el cobro en carrito y checkout para clientes retail), limitándose a clasificarlo como un reporte no reconocido bajo una regla heurística por defecto en lugar de fundamentarse en los síntomas descritos.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "TRIAGE-10",
+        "inputs": {
+          "incident_id": "TRIAGE-10",
+          "raw_text": "El controlador Ingress de Kubernetes en producción presenta timeouts frecuentes en el 35% de las peticiones hacia los microservicios internos."
+        },
+        "outputs": {
+          "incident_id": "TRIAGE-10",
+          "severity": "P3",
+          "component": "unknown-component",
+          "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+          "recommended_team": "Backend-Core",
+          "duplicate_group_key": "unknown-component:unclassified_report",
+          "consistency_ratio": 1.0,
+          "strategy": "heuristic_baseline",
+          "similar_incident_ids": [],
+          "retrieved_context": [],
+          "case_id": "TRIAGE-10"
+        },
+        "rationale": "Reporte no reconocido por las reglas actuales; P3 provisional que requiere revisión manual; no acredita un impacto bajo.",
+        "expectations": {
+          "severity": "P1",
+          "recommended_team": "Platform-SRE",
+          "expected_agent_strategy": "langgraph_agent",
+          "notes": "Degradación parcial en producción del ingress de Kubernetes con impacto significativo pero no caída total."
+        },
+        "feedbacks": [
+          {
+            "name": "severity_exact_match",
+            "value": "no",
+            "rationale": "La severidad no coincide: esperada=P1, observada=P3.",
+            "error": null
+          },
+          {
+            "name": "team_exact_match",
+            "value": "no",
+            "rationale": "El equipo recomendado no coincide: esperado=Platform-SRE, observado=Backend-Core.",
+            "error": null
+          },
+          {
+            "name": "domain_contract_and_strategy",
+            "value": "no",
+            "rationale": "Incumplimiento de contrato: strategy no cumple el contrato esperado: esperada='langgraph_agent', observada='heuristic_baseline'.",
+            "error": null
+          },
+          {
+            "name": "triage_rationale_quality",
+            "value": "no",
+            "rationale": "La justificación no se fundamenta en los síntomas ni en el impacto descritos en el reporte (como los timeouts frecuentes en el 35% de peticiones en producción en el Ingress de Kubernetes), sino que se limita a indicar una falla en las reglas heurísticas, ignorando por completo la evidencia clave del incidente.",
+            "error": null
+          }
+        ]
+      }
+    ]
+  }
+}

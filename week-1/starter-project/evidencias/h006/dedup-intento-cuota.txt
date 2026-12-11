@@ -1,0 +1,4 @@
+2026-12-10: reejecución interrumpida por cuota del juez.
+Run ID: 6d5891d1ffae419e9ce4bcbc05234700
+Google devolvió 429 RESOURCE_EXHAUSTED para generate_content_free_tier_requests, límite 20.
+No se usan resultados parciales como comparación final. Se conservan las corridas completas identificadas en dedup-mlflow.json.

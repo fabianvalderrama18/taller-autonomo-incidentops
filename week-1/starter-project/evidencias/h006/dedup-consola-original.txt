@@ -1,0 +1,41 @@
+2026/12/10 07:47:31 INFO mlflow.models.evaluation.utils.trace: Auto tracing is temporarily enabled during the model evaluation for computing some metrics and debugging. To disable tracing, call `mlflow.autolog(disable=True)`.
+2026/12/10 07:47:31 INFO mlflow.genai.utils.data_validation: Testing model prediction with the first sample in the dataset. To disable this check, set the MLFLOW_GENAI_EVAL_SKIP_TRACE_VALIDATION environment variable to True.
+2026/12/10 07:48:43 INFO mlflow.genai.utils.data_validation: Testing model prediction with the first sample in the dataset. To disable this check, set the MLFLOW_GENAI_EVAL_SKIP_TRACE_VALIDATION environment variable to True.
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+/Users/alvaro.valderrama/Documents/Repo-Unal/taller_autonomo/tmp/publicacion-git/.venv/lib/python3.13/site-packages/langchain_google_genai/chat_models.py:4109: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+
+✨ Evaluation completed.
+
+Metrics and evaluation results are logged to the MLflow run:
+  Run name: [94mdedup_heuristic_baseline[0m
+  Run ID: [94m3d969d708d8e4c929c0cbc9882684970[0m
+View the evaluation results at [93mhttp://localhost:5001/#/experiments/1/evaluation-runs?selectedRunUuid=3d969d708d8e4c929c0cbc9882684970[0m
+
+
+✨ Evaluation completed.
+
+Metrics and evaluation results are logged to the MLflow run:
+  Run name: [94mdedup_langgraph_agent[0m
+  Run ID: [94md9a394d9dcf946caaa1b5c649243df40[0m
+View the evaluation results at [93mhttp://localhost:5001/#/experiments/1/evaluation-runs?selectedRunUuid=d9a394d9dcf946caaa1b5c649243df40[0m
+
+
+Resumen comparativo de métricas */mean:
+- duplicate_decision_exact/mean: dedup_heuristic_baseline=0.875, dedup_langgraph_agent=1.0
+- short_circuit_strategy/mean: dedup_heuristic_baseline=0.0, dedup_langgraph_agent=0.75

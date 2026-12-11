@@ -2,7 +2,7 @@
 
 **Directorio de funcionalidad**: `specs/006-triage-agent-evals`  
 **Creada**: 2026-12-10  
-**Estado**: Borrador  
+**Estado**: Implementada y verificada  
 **Entrada**: Evaluación cuantitativa del agente de triaje frente al clasificador determinista por reglas sobre incidentes representativos, midiendo exactitud de severidad, exactitud de equipo, cumplimiento de contrato/estrategia y calidad de la justificación técnica con un juez automatizado en la plataforma local de evaluación.
 
 ## Contexto y alcance

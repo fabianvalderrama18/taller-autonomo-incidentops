@@ -1,0 +1,885 @@
+{
+  "experiment": "incidentops-dedup-evals",
+  "runs": [
+    {
+      "run_name": "dedup_heuristic_baseline",
+      "run_id": "3d969d708d8e4c929c0cbc9882684970",
+      "metrics": {
+        "duplicate_decision_exact/mean": 0.875,
+        "short_circuit_strategy/mean": 0.0,
+        "dedup_rationale_groundedness/mean": 0.875
+      },
+      "parameters": {
+        "detector": "dedup_heuristic_baseline",
+        "dataset": "dedup_golden",
+        "cases": "8",
+        "agent_model": "gemini-3.5-flash-lite",
+        "embedding_model": "gemini-embedding-001",
+        "mlflow_version": "3.18.1",
+        "eval_payment_key": "payments-gateway:http-502-outage",
+        "strategy_mapping": "semantic_llm_verified->langgraph_semantic_agent",
+        "grader_mode": "deterministic_and_judge",
+        "judge": "gemini-3.5-flash",
+        "dataset_sha256": "b4279ceebd2477f7be36f274bfa3ce96e62f72a0fa0e60ecb74f6990db8a5a00"
+      },
+      "status": "FINISHED"
+    },
+    {
+      "run_name": "dedup_langgraph_agent",
+      "run_id": "d9a394d9dcf946caaa1b5c649243df40",
+      "metrics": {
+        "duplicate_decision_exact/mean": 1.0,
+        "short_circuit_strategy/mean": 0.75,
+        "dedup_rationale_groundedness/mean": 1.0
+      },
+      "parameters": {
+        "detector": "dedup_langgraph_agent",
+        "dataset": "dedup_golden",
+        "cases": "8",
+        "agent_model": "gemini-3.5-flash-lite",
+        "embedding_model": "gemini-embedding-001",
+        "mlflow_version": "3.18.1",
+        "eval_payment_key": "payments-gateway:http-502-outage",
+        "strategy_mapping": "semantic_llm_verified->langgraph_semantic_agent",
+        "grader_mode": "deterministic_and_judge",
+        "judge": "gemini-3.5-flash",
+        "dataset_sha256": "b4279ceebd2477f7be36f274bfa3ce96e62f72a0fa0e60ecb74f6990db8a5a00"
+      },
+      "status": "FINISHED"
+    }
+  ],
+  "traces_by_run": {
+    "dedup_heuristic_baseline": [
+      {
+        "incident_id": "INC-4103",
+        "inputs": {
+          "incident_id": "INC-4103",
+          "title": "Cron de inventario desfasado en UTC",
+          "raw_text": "Los cronjobs de inventario ejecutan una hora antes de lo esperado porque el contenedor cambió de zona horaria a UTC.",
+          "duplicate_group_key": "unknown-component:cron_inventory_utc"
+        },
+        "outputs": {
+          "incident_id": "INC-4103",
+          "duplicate_group_key": "unknown-component:cron_inventory_utc",
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "candidate_ids": [],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Sin incidentes abiertos para la clave canónica 'unknown-component:cron_inventory_utc'."
+        },
+        "rationale": "Sin incidentes abiertos para la clave canónica 'unknown-component:cron_inventory_utc'.",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "semantic_short_circuit",
+          "notes": "Incidente único de configuración horaria; se espera cortocircuito semántico sin candidatos."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: [].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=semantic_short_circuit, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale justifica de manera precisa y coherente la decisión de no marcar el incidente como duplicado (`is_duplicate: false`), indicando correctamente la ausencia de incidentes previos o candidatos bajo la misma clave o grupo. No alucina causas raíz ni cita incidentes inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-4102",
+        "inputs": {
+          "incident_id": "INC-4102",
+          "title": "Webhooks con HMAC SHA256 rechazados por Slack",
+          "raw_text": "Los webhooks salientes hacia Slack son rechazados porque la firma HMAC SHA256 se calcula con un secreto rotado.",
+          "duplicate_group_key": "unknown-component:webhook_hmac_validation"
+        },
+        "outputs": {
+          "incident_id": "INC-4102",
+          "duplicate_group_key": "unknown-component:webhook_hmac_validation",
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "candidate_ids": [],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Sin incidentes abiertos para la clave canónica 'unknown-component:webhook_hmac_validation'."
+        },
+        "rationale": "Sin incidentes abiertos para la clave canónica 'unknown-component:webhook_hmac_validation'.",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "semantic_short_circuit",
+          "notes": "Incidente único sin candidatos cercanos; el detector debe cortocircuitar sin invocar al LLM."
+        },
+        "feedbacks": [
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=semantic_short_circuit, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: [].",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale generado es claro, conciso y fiel a la salida estructurada del detector. Explica la decisión de marcar el incidente como no duplicado (is_duplicate: false) fundamentándose en la ausencia de otros incidentes abiertos asociados a la misma clave canónica, sin inventar causas raíz ni alucinar datos inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-4101",
+        "inputs": {
+          "incident_id": "INC-4101",
+          "title": "pg_dump falla por disco de backups lleno",
+          "raw_text": "El trabajo de pg_dump terminó con error porque el volumen de backups está al 100% de capacidad; las conexiones del pool de facturación siguen respondiendo con normalidad.",
+          "duplicate_group_key": "database-cluster:backup_disk_pressure"
+        },
+        "outputs": {
+          "incident_id": "INC-4101",
+          "duplicate_group_key": "database-cluster:backup_disk_pressure",
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "candidate_ids": [],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Sin incidentes abiertos para la clave canónica 'database-cluster:backup_disk_pressure'."
+        },
+        "rationale": "Sin incidentes abiertos para la clave canónica 'database-cluster:backup_disk_pressure'.",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Comparte componente de base de datos con INC-1005, pero la causa es disco de backups lleno y no saturación del pool."
+        },
+        "feedbacks": [
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: [].",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale justifica de manera concisa y fiel la decisión de que el incidente no es duplicado (is_duplicate: false), señalando correctamente que no hay otros incidentes abiertos asociados a la misma clave canónica. No alucina causas raíz ni menciona incidentes inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-3203",
+        "inputs": {
+          "incident_id": "INC-3203",
+          "title": "Pagos afectados por OOM en Redis y JWT",
+          "raw_text": "La pasarela de pagos muestra errores intermitentes porque el contenedor de Redis agotó la memoria y las sesiones JWT del comercio dejaron de validarse; el equipo descarta un fallo del gateway.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-3203",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "candidate_ids": [
+            "INC-1001"
+          ],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s)."
+        },
+        "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s).",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Menciona pagos, pero la causa observada es OOM de Redis y fallo de JWT; no debe confundirse con INC-1001."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "no",
+            "rationale": "Discrepancia en la decisión: is_duplicate esperado=False obtenido=True; duplicate_of esperado=[] obtenido=['INC-1001']",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "no",
+            "rationale": "El detector cometió un error de falso positivo al marcar el incidente como duplicado (`is_duplicate: true`) basándose únicamente en la clave del grupo, ignorando los síntomas reales (OOM en Redis y validación JWT) y confundiendo un componente compartido con una misma falla. La expectativa indicaba que no debía marcarse como duplicado (`is_duplicate: false`). Por lo tanto, el rationale no distingue un duplicado real de una trampa de falso positivo.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-3202",
+        "inputs": {
+          "incident_id": "INC-3202",
+          "title": "Clientes no pueden pagar por fallo de la pasarela",
+          "raw_text": "Los clientes reportan que la pasarela de cobros rechaza las tarjetas con un error de puerta de enlace deficiente; el comercio no logra completar las ventas.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-3202",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "candidate_ids": [
+            "INC-1001"
+          ],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s)."
+        },
+        "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s).",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Paráfrasis sin el literal 502 que describe la misma indisponibilidad de la pasarela que INC-1001."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1001'].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale es fiel a la salida estructurada y a la estrategia utilizada (heuristic_duplicate_key), haciendo referencia directa a la clave canónica compartida y coincidiendo con los datos de incidentes candidatos identificados sin inventar causas ni citar datos no existentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1008",
+        "inputs": {
+          "incident_id": "INC-1008",
+          "title": "Listado de planes lento con clientes corporativos",
+          "raw_text": "El listado de planes e historial tarda más de 3 segundos en responder cada vez que abrimos la pestaña de clientes corporativos con más de 10,000 registros.",
+          "duplicate_group_key": "reporting-api:large_dataset_latency"
+        },
+        "outputs": {
+          "incident_id": "INC-1008",
+          "duplicate_group_key": "reporting-api:large_dataset_latency",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1003"
+          ],
+          "candidate_ids": [
+            "INC-1003"
+          ],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Clave canónica 'reporting-api:large_dataset_latency' compartida con 1 incidente(s) abierto(s)."
+        },
+        "rationale": "Clave canónica 'reporting-api:large_dataset_latency' compartida con 1 incidente(s) abierto(s).",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1003"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Paráfrasis del mismo problema de latencia con conjuntos grandes que INC-1003."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1003'].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale explica de forma directa y clara la decisión tomada por la estrategia heurística ('heuristic_duplicate_key'), justificando la duplicidad mediante la clave canónica compartida ('reporting-api:large_dataset_latency') con el incidente relacionado (INC-1003). No inventa causas raíz ni alucina incidentes inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-3101",
+        "inputs": {
+          "incident_id": "INC-3101",
+          "title": "Pasarela de pagos devuelve HTTP 502",
+          "raw_text": "La pasarela de pagos devuelve HTTP 502 al procesar una cuenta individual y no puedo completar el pago.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-3101",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "candidate_ids": [
+            "INC-1001"
+          ],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s)."
+        },
+        "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s).",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Caso léxico de la práctica de Semana 3; comparte la falla HTTP 502 de pagos con INC-1001."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1001'].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale es fiel a la salida estructurada y a la estrategia utilizada (heuristic_duplicate_key). Explica de manera concreta que el incidente comparte la clave canónica 'payments-gateway:http-502-outage' con un incidente abierto (INC-1001), sin inventar causas raíz no mencionadas ni citar incidentes inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1006",
+        "inputs": {
+          "incident_id": "INC-1006",
+          "title": "Pasarela de cobros con error 502 al pagar",
+          "raw_text": "Otra vez cayó la pasarela de cobros con tarjeta, a nuestros clientes les sale error 502 al intentar pagar el carrito de compras.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-1006",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "candidate_ids": [
+            "INC-1001"
+          ],
+          "strategy": "heuristic_duplicate_key",
+          "raw_strategy": "heuristic_duplicate_key",
+          "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s)."
+        },
+        "rationale": "Clave canónica 'payments-gateway:http-502-outage' compartida con 1 incidente(s) abierto(s).",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Duplicado léxico directo del incidente abierto INC-1001 por HTTP 502 en pagos."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1001'].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=heuristic_duplicate_key; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale del detector explica claramente la decisión de deduplicación basándose en la coincidencia de la clave canónica ('payments-gateway:http-502-outage') del incidente con un incidente abierto previamente (INC-1001). No inventa causas raíz, no alucina información ni cita incidentes inexistentes, siendo completamente fiel a la salida estructurada y a la información dada.",
+            "error": null
+          }
+        ]
+      }
+    ],
+    "dedup_langgraph_agent": [
+      {
+        "incident_id": "INC-4103",
+        "inputs": {
+          "incident_id": "INC-4103",
+          "title": "Cron de inventario desfasado en UTC",
+          "raw_text": "Los cronjobs de inventario ejecutan una hora antes de lo esperado porque el contenedor cambió de zona horaria a UTC.",
+          "duplicate_group_key": "unknown-component:cron_inventory_utc"
+        },
+        "outputs": {
+          "incident_id": "INC-4103",
+          "duplicate_group_key": "unknown-component:cron_inventory_utc",
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "candidate_ids": [
+            "INC-1009",
+            "INC-1003",
+            "INC-1010",
+            "INC-1005",
+            "INC-1007"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Ninguno de los candidatos compartidos presenta la misma falla o causa raíz relacionada con el desfase de zona horaria del cron en UTC. Todos los incidentes listados abordan problemas distintos como rendimiento de reportes, certificados o saturación de base de datos."
+        },
+        "rationale": "Ninguno de los candidatos compartidos presenta la misma falla o causa raíz relacionada con el desfase de zona horaria del cron en UTC. Todos los incidentes listados abordan problemas distintos como rendimiento de reportes, certificados o saturación de base de datos.",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "semantic_short_circuit",
+          "notes": "Incidente único de configuración horaria; se espera cortocircuito semántico sin candidatos."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: [].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=semantic_short_circuit, obtenida=langgraph_semantic_agent; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale del detector es totalmente fiel a la salida estructurada y a la información proporcionada. Explica correctamente que el incidente (INC-4103) trata sobre un desfase de zona horaria UTC en el cronjob de inventario y justifica adecuadamente que no es un duplicado al compararlo con las problemáticas distintas de los candidatos evaluados, sin alucinar causas ni citar incidentes inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-4102",
+        "inputs": {
+          "incident_id": "INC-4102",
+          "title": "Webhooks con HMAC SHA256 rechazados por Slack",
+          "raw_text": "Los webhooks salientes hacia Slack son rechazados porque la firma HMAC SHA256 se calcula con un secreto rotado.",
+          "duplicate_group_key": "unknown-component:webhook_hmac_validation"
+        },
+        "outputs": {
+          "incident_id": "INC-4102",
+          "duplicate_group_key": "unknown-component:webhook_hmac_validation",
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "candidate_ids": [
+            "INC-1010",
+            "INC-1001",
+            "INC-1007",
+            "INC-1009",
+            "INC-1002"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Ninguno de los candidatos presenta una falla o causa raíz relacionada con webhooks rechazados por Slack o problemas de firma HMAC SHA256 con un secreto rotado. Todos los candidatos corresponden a fallas completamente distintas (certificados TLS, gateway de pagos, exposición de facturas, lentitud en reportes y bloqueo de usuarios)."
+        },
+        "rationale": "Ninguno de los candidatos presenta una falla o causa raíz relacionada con webhooks rechazados por Slack o problemas de firma HMAC SHA256 con un secreto rotado. Todos los candidatos corresponden a fallas completamente distintas (certificados TLS, gateway de pagos, exposición de facturas, lentitud en reportes y bloqueo de usuarios).",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "semantic_short_circuit",
+          "notes": "Incidente único sin candidatos cercanos; el detector debe cortocircuitar sin invocar al LLM."
+        },
+        "feedbacks": [
+          {
+            "name": "short_circuit_strategy",
+            "value": "no",
+            "rationale": "Estrategia esperada=semantic_short_circuit, obtenida=langgraph_semantic_agent; no corresponde a la expectativa del caso.",
+            "error": null
+          },
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: [].",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale del sistema de deduplicación es completamente fiel a la salida estructurada y a la información del caso. Explica de manera precisa y fundamentada por qué el incidente no es un duplicado, haciendo referencia directa a los síntomas reportados (webhooks rechazados por Slack, firmas HMAC SHA256 con secreto rotado) y constatando que ninguno de los candidatos evalúa esa misma problemática. No inventa causas ni alucina detalles de incidentes inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-4101",
+        "inputs": {
+          "incident_id": "INC-4101",
+          "title": "pg_dump falla por disco de backups lleno",
+          "raw_text": "El trabajo de pg_dump terminó con error porque el volumen de backups está al 100% de capacidad; las conexiones del pool de facturación siguen respondiendo con normalidad.",
+          "duplicate_group_key": "database-cluster:backup_disk_pressure"
+        },
+        "outputs": {
+          "incident_id": "INC-4101",
+          "duplicate_group_key": "database-cluster:backup_disk_pressure",
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "candidate_ids": [
+            "INC-1005",
+            "INC-1001",
+            "INC-1009",
+            "INC-1003",
+            "INC-1010"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Ninguno de los candidatos presenta la misma falla o causa raíz que el nuevo incidente (INC-4101), el cual trata específicamente sobre una falla en pg_dump por falta de espacio en el disco de backups. Los incidentes candidatos abordan problemas completamente distintos como saturación de conexiones en PostgreSQL, errores en el gateway de pagos, lentitud en reportes y expiración de certificados."
+        },
+        "rationale": "Ninguno de los candidatos presenta la misma falla o causa raíz que el nuevo incidente (INC-4101), el cual trata específicamente sobre una falla en pg_dump por falta de espacio en el disco de backups. Los incidentes candidatos abordan problemas completamente distintos como saturación de conexiones en PostgreSQL, errores en el gateway de pagos, lentitud en reportes y expiración de certificados.",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Comparte componente de base de datos con INC-1005, pero la causa es disco de backups lleno y no saturación del pool."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: [].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "yes",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=langgraph_semantic_agent.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale del detector es completamente fiel a la salida estructurada y a las entradas. Identifica correctamente la falla específica (pg_dump por disco de backups lleno) descrita en el reporte de INC-4101 y la diferencia de los candidatos evaluados, distinguiendo explícitamente el caso de saturación de conexiones en PostgreSQL (INC-1005) como un problema distinto a pesar de compartir componentes. No alucina causas raíz ni cita incidentes inexistentes.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-3203",
+        "inputs": {
+          "incident_id": "INC-3203",
+          "title": "Pagos afectados por OOM en Redis y JWT",
+          "raw_text": "La pasarela de pagos muestra errores intermitentes porque el contenedor de Redis agotó la memoria y las sesiones JWT del comercio dejaron de validarse; el equipo descarta un fallo del gateway.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-3203",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "candidate_ids": [
+            "INC-1001",
+            "INC-1005",
+            "INC-1003",
+            "INC-1010",
+            "INC-1009"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Ninguno de los candidatos presenta la misma falla o causa raíz de agotamiento de memoria en Redis y problemas en sesiones JWT. El incidente INC-1001 menciona un fallo en el gateway, pero el nuevo reporte descarta explícitamente un fallo del gateway. Los demás candidatos corresponden a componentes y problemas totalmente distintos (PostgreSQL, reportes y certificados TLS)."
+        },
+        "rationale": "Ninguno de los candidatos presenta la misma falla o causa raíz de agotamiento de memoria en Redis y problemas en sesiones JWT. El incidente INC-1001 menciona un fallo en el gateway, pero el nuevo reporte descarta explícitamente un fallo del gateway. Los demás candidatos corresponden a componentes y problemas totalmente distintos (PostgreSQL, reportes y certificados TLS).",
+        "expectations": {
+          "is_duplicate": false,
+          "duplicate_of": [],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Menciona pagos, pero la causa observada es OOM de Redis y fallo de JWT; no debe confundirse con INC-1001."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: [].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "yes",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=langgraph_semantic_agent.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale del detector es completamente fiel al reporte de entrada y a las expectativas del caso. Explica adecuadamente que la causa raíz es el agotamiento de memoria en Redis y problemas en sesiones JWT, diferencia correctamente la trampa del falso positivo (INC-1001) al notar que el reporte descarta explícitamente el fallo en el gateway, y no inventa información ni alucina causas no presentes en el texto.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-3202",
+        "inputs": {
+          "incident_id": "INC-3202",
+          "title": "Clientes no pueden pagar por fallo de la pasarela",
+          "raw_text": "Los clientes reportan que la pasarela de cobros rechaza las tarjetas con un error de puerta de enlace deficiente; el comercio no logra completar las ventas.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-3202",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "candidate_ids": [
+            "INC-1001",
+            "INC-1003",
+            "INC-1005",
+            "INC-1009",
+            "INC-1002"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Se acepta INC-1001 como duplicado real ya que describe exactamente el mismo fallo en la pasarela de pagos (error de puerta de enlace / HTTP 502 impidiendo procesar cobros). Los demás candidatos se rechazan por corresponder a problemas de rendimiento o componentes completamente distintos sin relación con la falla actual."
+        },
+        "rationale": "Se acepta INC-1001 como duplicado real ya que describe exactamente el mismo fallo en la pasarela de pagos (error de puerta de enlace / HTTP 502 impidiendo procesar cobros). Los demás candidatos se rechazan por corresponder a problemas de rendimiento o componentes completamente distintos sin relación con la falla actual.",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Paráfrasis sin el literal 502 que describe la misma indisponibilidad de la pasarela que INC-1001."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1001'].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "yes",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=langgraph_semantic_agent.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale explica correctamente la decisión basándose en los síntomas descritos en el reporte (error de puerta de enlace / falla en la pasarela de pagos) y la clave de grupo. Justifica adecuadamente la aceptación de INC-1001 y el rechazo de los demás candidatos sin inventar causas raíz ni alucinar información.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1008",
+        "inputs": {
+          "incident_id": "INC-1008",
+          "title": "Listado de planes lento con clientes corporativos",
+          "raw_text": "El listado de planes e historial tarda más de 3 segundos en responder cada vez que abrimos la pestaña de clientes corporativos con más de 10,000 registros.",
+          "duplicate_group_key": "reporting-api:large_dataset_latency"
+        },
+        "outputs": {
+          "incident_id": "INC-1008",
+          "duplicate_group_key": "reporting-api:large_dataset_latency",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1003"
+          ],
+          "candidate_ids": [
+            "INC-1003",
+            "INC-1009",
+            "INC-1005",
+            "INC-1007",
+            "INC-1001"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Se acepta INC-1003 porque comparte la misma falla de rendimiento (tiempos de respuesta lentos al consultar grandes volúmenes de registros superiores a 10,000). Los demás candidatos se descartan por tener causas raíz o fallas distintas, como exportaciones masivas, problemas de conexiones a bases de datos, fallas de seguridad o errores de pasarela de pagos, a pesar de que algunos compartan el componente reporting-api."
+        },
+        "rationale": "Se acepta INC-1003 porque comparte la misma falla de rendimiento (tiempos de respuesta lentos al consultar grandes volúmenes de registros superiores a 10,000). Los demás candidatos se descartan por tener causas raíz o fallas distintas, como exportaciones masivas, problemas de conexiones a bases de datos, fallas de seguridad o errores de pasarela de pagos, a pesar de que algunos compartan el componente reporting-api.",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1003"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Paráfrasis del mismo problema de latencia con conjuntos grandes que INC-1003."
+        },
+        "feedbacks": [
+          {
+            "name": "short_circuit_strategy",
+            "value": "yes",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=langgraph_semantic_agent.",
+            "error": null
+          },
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1003'].",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale del detector explica claramente la coincidencia con INC-1003 basándose en los síntomas explícitos del reporte (latencia/tiempos de respuesta lentos en datasets mayores a 10,000 registros). Además, diferencia correctamente la falla real de los falsos positivos que simplemente comparten el componente reporting-api, sin inventar información no presente ni contradecir las salidas estructuradas.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-3101",
+        "inputs": {
+          "incident_id": "INC-3101",
+          "title": "Pasarela de pagos devuelve HTTP 502",
+          "raw_text": "La pasarela de pagos devuelve HTTP 502 al procesar una cuenta individual y no puedo completar el pago.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-3101",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "candidate_ids": [
+            "INC-1001",
+            "INC-1005",
+            "INC-1002",
+            "INC-1009",
+            "INC-1003"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Se acepta INC-1001 como duplicado real porque reporta la misma falla exacta (HTTP 502 en la pasarela de pagos) afectando las transacciones. Los demás candidatos se descartan por pertenecer a componentes distintos y tener causas raíz completamente ajenas, como problemas en bases de datos o bloqueos de cuentas."
+        },
+        "rationale": "Se acepta INC-1001 como duplicado real porque reporta la misma falla exacta (HTTP 502 en la pasarela de pagos) afectando las transacciones. Los demás candidatos se descartan por pertenecer a componentes distintos y tener causas raíz completamente ajenas, como problemas en bases de datos o bloqueos de cuentas.",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Caso léxico de la práctica de Semana 3; comparte la falla HTTP 502 de pagos con INC-1001."
+        },
+        "feedbacks": [
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1001'].",
+            "error": null
+          },
+          {
+            "name": "short_circuit_strategy",
+            "value": "yes",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=langgraph_semantic_agent.",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale es fiel al reporte de entrada y a la salida estructurada. Explica correctamente que INC-3101 es un duplicado de INC-1001 basándose en los síntomas reportados (error HTTP 502 en la pasarela de pagos), descarta adecuadamente los demás candidatos y coincide exactamente con las expectativas del caso.",
+            "error": null
+          }
+        ]
+      },
+      {
+        "incident_id": "INC-1006",
+        "inputs": {
+          "incident_id": "INC-1006",
+          "title": "Pasarela de cobros con error 502 al pagar",
+          "raw_text": "Otra vez cayó la pasarela de cobros con tarjeta, a nuestros clientes les sale error 502 al intentar pagar el carrito de compras.",
+          "duplicate_group_key": "payments-gateway:http-502-outage"
+        },
+        "outputs": {
+          "incident_id": "INC-1006",
+          "duplicate_group_key": "payments-gateway:http-502-outage",
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "candidate_ids": [
+            "INC-1001",
+            "INC-1003",
+            "INC-1005",
+            "INC-1009",
+            "INC-1010"
+          ],
+          "strategy": "langgraph_semantic_agent",
+          "raw_strategy": "semantic_llm_verified",
+          "rationale": "Se acepta el incidente INC-1001 porque describe exactamente la misma falla (error 502 Bad Gateway en la pasarela de pagos afectando transacciones con tarjeta). Los demás candidatos se descartan por referirse a problemas totalmente distintos, como lentitud en reportes, saturación de base de datos o certificados próximos a vencer."
+        },
+        "rationale": "Se acepta el incidente INC-1001 porque describe exactamente la misma falla (error 502 Bad Gateway en la pasarela de pagos afectando transacciones con tarjeta). Los demás candidatos se descartan por referirse a problemas totalmente distintos, como lentitud en reportes, saturación de base de datos o certificados próximos a vencer.",
+        "expectations": {
+          "is_duplicate": true,
+          "duplicate_of": [
+            "INC-1001"
+          ],
+          "expected_agent_strategy": "langgraph_semantic_agent",
+          "notes": "Duplicado léxico directo del incidente abierto INC-1001 por HTTP 502 en pagos."
+        },
+        "feedbacks": [
+          {
+            "name": "short_circuit_strategy",
+            "value": "yes",
+            "rationale": "Estrategia esperada=langgraph_semantic_agent, obtenida=langgraph_semantic_agent.",
+            "error": null
+          },
+          {
+            "name": "duplicate_decision_exact",
+            "value": "yes",
+            "rationale": "Coincide la decisión booleana y el conjunto exacto de duplicados: ['INC-1001'].",
+            "error": null
+          },
+          {
+            "name": "dedup_rationale_groundedness",
+            "value": "yes",
+            "rationale": "El rationale explica adecuadamente la decisión basándose en los síntomas reportados en el incidente (error 502 en la pasarela de cobros con tarjeta) y coincide con el duplicado esperado (INC-1001). No alucina causas raíz no mencionadas ni cita incidentes inexistentes en el contexto de candidatos, justificando la distinción de los falsos positivos.",
+            "error": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+## Fase aplicada (solo `/speckit.plan`)
+
+- Comando aplicado: `.opencode/commands/speckit.plan.md` (sin hooks: no existe `.specify/extensions.yml`).
+- Script SpecKit ejecutado: `.specify/scripts/bash/setup-plan.sh --json`.
+- Fuentes cargadas: `specs/006-triage-agent-evals/spec.md`, `.specify/memory/constitution.md` (v2.3.0), `/tmp/h006-requisitos.txt` y contexto del PDF extraído indicado; contratos reales inspeccionados (`evals/seed_corpus.py`, `evals/inspect_eval.py`, estructura `evals/`, firma `RuleBasedTriageClassifier(strategy=...)`).
+- Restricciones respetadas: sin subagentes, sin credenciales/.env, sin red, sin Git/remotos, sin Gemini/Docker; no se modificaron `src/`, `evals/`, `tests/` ni archivos históricos/runtime. Solo se generaron artefactos de planificación en `specs/006-triage-agent-evals/`.
+
+## Artefactos generados
+
+- Plan: `specs/006-triage-agent-evals/plan.md`
+- Phase 0: `specs/006-triage-agent-evals/research.md`
+- Phase 1: `specs/006-triage-agent-evals/data-model.md`
+- Phase 1: `specs/006-triage-agent-evals/contracts/triage-eval-contract.md`
+- Phase 1: `specs/006-triage-agent-evals/quickstart.md`
+
+## Decisiones de diseño (alineadas a spec/constitución/ADR-008)
+
+- Alcance de implementación limitado a `evals/` y `tests/` (dataset, scorers, runner, test BDD offline); ajuste mínimo previsto solo para `evals/inspect_eval.py` (compatibilidad `assessment.expectation` / campos de triaje). `src/` intacto.
+- Reuso de seguridad de `evals/seed_corpus.py` (`prepare_eval_environment` / validación `EVAL_DATABASE_URL` vs operativa / reset controlado); `db-eval` aislada, sin tocar DB operativa.
+- Baseline con contrato real: `RuleBasedTriageClassifier(strategy="heuristic_baseline")` (se registra la diferencia frente al PDF; no se cambia API).
+- `predict_fn` recibe solo `incident_id` y `raw_text`; salida con `asdict(result)`, `retrieved_context`, `case_id` y `raw_strategy` si aplica; wrapper explícito `mlflow.trace` por predicción.
+- Captura de contexto exacto por predicción: observador eval-only envuelve `semantic_store.search_similar`, conserva coincidencias reales (`dataclasses.asdict`) y filtra por `result.similar_incident_ids`; **un observador y una instancia de agente por predicción** para evitar mezcla entre hilos/concurrencia.
+- Juez `triage_rationale_quality` vía `make_judge`, default `gemini-2.5-flash`, configurable por `GEMINI_JUDGE_MODEL`, `feedback_value_type=Literal["yes","no"]`, `generate_rationale_first=True`, `aggregations=["mean"]`; modelo efectivo registrado en parámetros. Sin modelo/credenciales/conectividad: error claro, sin resultados simulados.
+- Corridas: experimento `incidentops-triage-evals`, runs `triage_rules_baseline` y `triage_langgraph_agent`; `--skip-judge` omite solo el juez.
+- Calibración humana: **10 veredictos reales `yes/no` aportados por el usuario después de la corrida real**; no se autocompletan ni se simulan. `EVALS_LOG.md` queda para fase posterior con evidencia real.
+
+## Constitution Check
+
+- **Pre-Phase 0**: PASS (sin violaciones).
+- **Post-Phase 1**: PASS (sin violaciones). Sin `NEEDS CLARIFICATION` pendientes.
+
+## Siguiente fase
+
+Listo para `/speckit.tasks` (no ejecutado). No se ejecutaron handoffs automáticos.

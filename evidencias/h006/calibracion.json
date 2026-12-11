@@ -1,0 +1,12 @@
+{
+  "matriz": {
+    "TP": 8,
+    "TN": 2,
+    "FP": 0,
+    "FN": 0
+  },
+  "acuerdo": 1.0,
+  "kappa": 1.0,
+  "casos": 10,
+  "run_id": "f439b7ceabbe484db11fb82fea62d1f2"
+}

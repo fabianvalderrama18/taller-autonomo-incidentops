@@ -1,4 +1,4 @@
-"""Inspector Markdown de experimentos de deduplicación en MLflow 3.
+"""Inspector Markdown de experimentos de deduplicación y triaje en MLflow 3.
 
 La recolección depende de MLflow; el render es una función pura que puede
 probarse offline sin servidor ni credenciales.
@@ -17,7 +17,14 @@ import mlflow
 DEFAULT_EXPERIMENT = "incidentops-dedup-evals"
 DEFAULT_TRACKING_URI = "http://localhost:5000"
 EXPECTATION_NAMES = frozenset(
-    {"is_duplicate", "duplicate_of", "expected_agent_strategy", "notes"}
+    {
+        "is_duplicate",
+        "duplicate_of",
+        "expected_agent_strategy",
+        "notes",
+        "severity",
+        "recommended_team",
+    }
 )
 
 
@@ -49,13 +56,17 @@ def _extract_trace(trace: Any) -> dict[str, Any]:
     feedbacks: list[dict[str, Any]] = []
     for assessment in assessments:
         name = str(getattr(assessment, "name", "") or "")
+        value = getattr(assessment, "value", None)
+        if value is None:
+            # Compatibilidad: algunos objetos exponen la expectativa en .expectation.
+            value = getattr(assessment, "expectation", None)
         if name in EXPECTATION_NAMES:
-            expectations[name] = getattr(assessment, "value", None)
+            expectations[name] = value
         elif name:
             feedbacks.append(
                 {
                     "name": name,
-                    "value": getattr(assessment, "value", None),
+                    "value": value,
                     "rationale": getattr(assessment, "rationale", None),
                     "error": getattr(getattr(assessment, "error", None), "error_message", None),
                 }

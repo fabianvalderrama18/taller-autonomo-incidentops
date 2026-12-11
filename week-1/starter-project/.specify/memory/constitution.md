@@ -1,6 +1,6 @@
 <!--
 SYNC IMPACT REPORT
-Version change: 1.0.0 → 1.1.0 → 1.2.0 → 2.0.0 → 2.1.0 → 2.1.1 → 2.2.0
+Version change: 1.0.0 → 1.1.0 → 1.2.0 → 2.0.0 → 2.1.0 → 2.1.1 → 2.2.0 → 2.3.0
 Modified principles:
   - "Núcleo determinista único": ampliado con reglas verificables de triaje y SLA.
   - "Arquitectura Hexagonal": renombrado a "Arquitectura Hexagonal estricta"; se
@@ -13,22 +13,30 @@ Modified principles:
     dominio y aplicación.
   - v2.2.0: el principio V exige pruebas offline del agente sin red ni Docker; el
     principio VI fija la memoria de contexto en tres antecedentes como máximo.
+  - v2.3.0: se añade el principio VII; "Fronteras y decisiones registradas" incorpora
+    ADR-008; el principio V separa la suite offline de las corridas de evaluación con
+    modelo; Governance exige revisar `evals/` sin tocar el runtime operativo.
 Added sections:
   - III. Paridad de adaptadores primarios
   - IV. Gobernanza tecnológica y dependencias
   - V. Verificación obligatoria
   - VI. Clasificación asistida con respaldo determinista
+  - VII. Evaluación fuera del núcleo
   - Fronteras y decisiones registradas
   - Flujo de trabajo y calidad
   - Enmienda H003/H004 (ADR-005 y ADR-006)
   - Enmienda H005 (ADR-007)
   - Revisión de cierre H005
+  - Enmienda H006 (ADR-008)
 Removed sections: ninguna
 Follow-up TODOs: ninguno
 Nota: el scaffold previo de Spec Kit contenía solo marcadores de plantilla, sin
 valores propios del proyecto que fuera necesario conservar. La revisión de cierre se
 registra después de la implementación de H005 y no acredita antecedencia sobre el
-código del hito.
+código del hito. La enmienda H006 formaliza una infraestructura de evaluación ya
+existente como práctica guiada y se registra antes de la especificación y del código
+de H006; no acredita antecedencia sobre la práctica guiada ni declara resultados
+o revisión humana que aún no hayan ocurrido.
 -->
 
 # IncidentOps Constitution
@@ -91,11 +99,45 @@ archivos `ruff.toml` jerárquicos por capa. Los requisitos se especifican en BDD
 `uv run pytest -v`. Las violaciones de frontera NO DEBEN silenciarse con `noqa`.
 Las pruebas de H005 DEBEN ejecutarse offline con dobles de almacenamiento y modelo,
 sin red ni Docker; una comprobación contra el proveedor real se documenta por separado
-y el cliente conversacional NO DEBE presentarse como sustituto de esa prueba.
+y el cliente conversacional NO DEBE presentarse como sustituto de esa prueba. Las
+pruebas automatizadas de `evals/` siguen la misma regla offline: usan dobles y no
+requieren Gemini, PostgreSQL, Docker ni servidor MLflow. Una corrida de evaluación
+que invoque un modelo NO es offline y DEBE documentarse aparte, sin mezclarse con la
+suite determinista.
 
 ### VI. Clasificación asistida con respaldo determinista
 
 La propuesta de severidad, componente, equipo y clave de correlación puede delegarse a un agente ubicado en `src/adapters/outbound/` mediante `TriageClassifierPort`, con referencias de incidentes similares. El dominio NO DEBE importar el puerto ni SDK de inferencia: `RuleBasedTriageClassifier` conserva la política determinista como línea base y se usa como fallback automático cuando la propuesta no es aceptable o el agente no está disponible. `IncidentService` valida toda propuesta contra las reglas de dominio antes de publicarla y mantiene un mismo resultado observable en REST, CLI y MCP. La memoria de contexto se limita a tres incidentes abiertos o resueltos, recuperados con similitud mínima 0.45; una búsqueda vacía o fallida no impide clasificar y una referencia similar no constituye prueba de duplicidad. La inferencia no sustituye las reglas de SLA ni reescribe las evidencias de los hitos anteriores.
+
+### VII. Evaluación fuera del núcleo
+
+Toda evaluación comparativa DEBE vivir en `evals/`, fuera de `src/`. Ninguna capa de
+`src/` DEBE importar MLflow, conjuntos de datos de evaluación, graders ni jueces:
+Ruff TID251 `banned-api` prohíbe `mlflow` en `src/domain/`, `src/application/` y
+`src/adapters/inbound/`. `evals/ruff.toml` permite las dependencias de evaluación
+sin debilitar las reglas jerárquicas de las capas. La plataforma DEBE ser MLflow 3 autohospedado conforme a
+ADR-008, bajo el perfil `eval`, con backend SQLite, artefactos en volumen persistente
+y publicación solo local, junto a una base PostgreSQL `db-eval` dedicada. El perfil
+`eval` NO DEBE alterar el runtime operativo: la API, los adaptadores primarios y la
+base operativa conservan su composición y su contrato cuando la evaluación está
+detenida o ausente. La persistencia de evaluación DEBE rechazar una URL que apunte a
+la base operativa; la identidad `host/puerto/base` de `EVAL_DATABASE_URL` no puede
+coincidir con `DATABASE_URL`.
+
+Las métricas deterministas DEBEN ser exactas: severidad, equipo, contrato/estrategia,
+decisión y conjunto de duplicados se comparan con sus expectativas explícitas y el criterio no se relaja para acomodar una
+corrida. El juez de calidad DEBE ser configurable mediante `GEMINI_JUDGE_MODEL`, con
+un valor por defecto declarado, y el modelo efectivo DEBE registrarse en los
+parámetros de cada ejecución. Un veredicto del juez es probabilístico y constituye
+una señal, no una verdad: su calibración DEBE contrastarse periódicamente con
+veredictos humanos reales sobre una muestra. Mientras esos veredictos no existan, la
+calibración permanece pendiente y NO DEBE presentarse como realizada ni como
+resultado obtenido.
+
+La evaluación NO DEBE modificar el dominio, la aplicación ni los contratos
+operativos. Las diferencias de claves o etiquetas entre runtime y evaluación se
+resuelven exclusivamente dentro de `evals/`. Un resultado inesperado se analiza como
+señal y no se corrige ajustando el conjunto dorado a la corrida.
 
 ## Fronteras y decisiones registradas
 
@@ -106,8 +148,11 @@ hábil; ADR-004 amplía `IncidentRepositoryPort` con operaciones de persistencia
 devolución de entidades de dominio. Un cambio de regla de dominio, de puerto o de
 motor requiere ADR aceptado y la consiguiente actualización de esta constitución. ADR-007
 registra la clasificación asistida con fallback y reemplaza parcialmente la restricción de
-inferencia de ADR-003 y del Artículo I de la constitución histórica. La precedencia ante
-conflicto es Constitución > ADR > especificación > `AGENTS.md`.
+inferencia de ADR-003 y del Artículo I de la constitución histórica. ADR-008 registra la
+plataforma autohospedada de evaluación con MLflow, confinada a `evals/` y al perfil
+`eval`; la decisión solicitada como ADR-006 corresponde a ADR-008 porque los números
+006 y 007 ya están ocupados por persistencia PostgreSQL y agente de triaje. La precedencia
+ante conflicto es Constitución > ADR > especificación > `AGENTS.md`.
 
 ## Flujo de trabajo y calidad
 
@@ -124,10 +169,12 @@ requieren un ADR aceptado, una revisión de cumplimiento y el incremento de vers
 según semántica: MAJOR para retirar o redefinir principios, MINOR para añadir
 secciones o ampliar guía de forma material, PATCH para aclaraciones sin cambio
 semántico. Toda revisión DEBE comprobar `uv run ruff check src/` y
-`uv run pytest -v` antes de aprobar cambios en `src/`. La complejidad adicional DEBE
-justificarse mediante ADR.
+`uv run pytest -v` antes de aprobar cambios en `src/`. La revisión que toque `evals/`
+DEBE además comprobar `uv run ruff check src/ evals/` y ejecutar la suite offline de
+evaluación; una corrida con juez o con modelo se documenta por separado y no sustituye
+esa suite. La complejidad adicional DEBE justificarse mediante ADR.
 
-**Version**: 2.2.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-01
+**Version**: 2.3.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-10
 
 ## Enmienda H003/H004 (ADR-005 y ADR-006)
 
@@ -189,3 +236,37 @@ fecha NO DEBE leerse como antecedencia sobre el código del hito.
   Gemini real se documenta separada de la suite offline y del modelo cliente conversacional.
   El cierre del 2026-12-01 registra sus seis casos por MCP/OpenCode, memoria pgvector
   persistente y respaldo en proceso sin clave; evidencia en TRIAGE_AGENT_LOG.md.
+
+## Enmienda H006 (ADR-008)
+
+El registro canónico es ADR-008 «Plataforma autohospedada de evaluación de agentes con
+MLflow», aceptado el 2026-12-10. La decisión solicitada como ADR-006 se identifica con
+ADR-008 porque el 006 ya pertenece a la persistencia PostgreSQL y el 007 al agente de
+triaje; `docs/adr/006-plataforma-evaluacion-agentes-mlflow.md` es solo un alias de
+consulta y no reemplaza los ADR previos. Esta enmienda no reutiliza números ni altera
+decisiones anteriores.
+
+La formalización llega después de la práctica guiada que ya introdujo el perfil `eval`,
+el servidor MLflow 3 con backend SQLite y volumen de artefactos, y la base `db-eval`
+PostgreSQL. Se registra antes de la especificación y de la implementación de H006. Su fecha
+es la de la formalización, no la de una evaluación ejecutada; no modifica la
+cronología de la práctica guiada previa.
+
+- Frontera: el comportamiento evaluado sigue siendo el de `src/`; la evaluación vive en
+  `evals/` y no invierte dependencias. `mlflow` se prohíbe por Ruff TID251 en dominio,
+  aplicación e inbound; `evals/ruff.toml` permite importar los adaptadores evaluados
+  sin debilitar las prohibiciones de las capas.
+- Aislamiento: MLflow y `db-eval` se levantan bajo el perfil `eval` y solo en la interfaz
+  local. No forman parte del runtime operativo y no deben tocar la base ni los servicios
+  operativos. La evaluación rechaza una URL de persistencia cuya identidad coincida con
+  `DATABASE_URL`.
+- Métricas y juez: las métricas deterministas son exactas. El juez de calidad se
+  configura con `GEMINI_JUDGE_MODEL` y su modelo efectivo queda registrado por ejecución.
+  Un veredicto del juez es una señal probabilística, no una verdad.
+- Calibración: debe contrastarse periódicamente con veredictos humanos reales. Esta
+  enmienda no registra revisión humana, veredictos, resultados, métricas ni corridas de
+  H006; mientras no existan esos registros, la calibración se declara pendiente.
+- Pruebas: la suite de `evals/` es offline y usa dobles. Las corridas que requieren
+  Gemini dependen de credenciales, red y cuota, no son offline y se documentan aparte.
+- Runtime intacto: el perfil `eval` no modifica la API, los adaptadores primarios, la
+  base operativa ni el contrato vigente de triaje, SLA o duplicados.

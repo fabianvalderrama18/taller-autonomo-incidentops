@@ -45,11 +45,11 @@
 
 **⚠️ CRITICAL**: No iniciar historias de usuario hasta cerrar esta fase.
 
-- [ ] T009 Revisar contratos reales a reutilizar (sin modificarlos) en `src/domain/triage_classifier.py`, `src/adapters/outbound/langgraph_triage_agent.py` y `evals/seed_corpus.py`
-- [ ] T010 [P] Definir esqueleto de módulo de scorers de triaje en `evals/scorers/triage_scorers.py` (imports, firmas y `Feedback` en español)
-- [ ] T011 [P] Definir esqueleto del runner de triaje en `evals/run_triage_eval.py` (CLI, constantes de experimento/corridas, carga de dataset)
-- [ ] T012 [P] Definir esqueleto de pruebas BDD offline en `tests/test_week4_triage_evals.py` (5 funciones `test_bdd_*` con docstring Given/When/Then)
-- [ ] T013 Definir estrategia de dobles/mocks offline (MLflow, judge/modelo, semantic store, entorno) en `tests/test_week4_triage_evals.py` conforme a `specs/006-triage-agent-evals/research.md`
+- [x] T009 Revisar contratos reales a reutilizar (sin modificarlos) en `src/domain/triage_classifier.py`, `src/adapters/outbound/langgraph_triage_agent.py` y `evals/seed_corpus.py`
+- [x] T010 [P] Definir esqueleto de módulo de scorers de triaje en `evals/scorers/triage_scorers.py` (imports, firmas y `Feedback` en español)
+- [x] T011 [P] Definir esqueleto del runner de triaje en `evals/run_triage_eval.py` (CLI, constantes de experimento/corridas, carga de dataset)
+- [x] T012 [P] Definir esqueleto de pruebas BDD offline en `tests/test_week4_triage_evals.py` (5 funciones `test_bdd_*` con docstring Given/When/Then)
+- [x] T013 Definir estrategia de dobles/mocks offline (MLflow, judge/modelo, semantic store, entorno) en `tests/test_week4_triage_evals.py` conforme a `specs/006-triage-agent-evals/research.md`
 
 **Checkpoint**: Base técnica lista para implementar US1-US4 de forma trazable.
 
@@ -63,15 +63,15 @@
 
 ### Tests for User Story 1 (offline)
 
-- [ ] T014 [US1] Implementar `test_bdd_conjunto_dorado_completo_y_coherente_para_comparar_el_triaje` en `tests/test_week4_triage_evals.py` (Given/When/Then en español; valida 10 casos, IDs únicos, cobertura P0-P3 y 4 equipos)
+- [x] T014 [US1] Implementar `test_bdd_conjunto_dorado_completo_y_coherente_para_comparar_el_triaje` en `tests/test_week4_triage_evals.py` (Given/When/Then en español; valida 10 casos, IDs únicos, cobertura P0-P3 y 4 equipos)
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Crear `evals/datasets/triage_golden.json` con 10 casos (`TRIAGE-01`..`TRIAGE-10`), metadatos `case_id/category`, inputs `incident_id/raw_text` y expectativas `severity/recommended_team/expected_agent_strategy/notes` (campos de `data-model.md`: `TriageGoldenCase.*`)
-- [ ] T016 [US1] Cargar textos exactos de casos 01-07 desde `data/sample_incidents.json` (INC-1001/1002/1003/1004/1005/1007/1010) en `evals/datasets/triage_golden.json`
-- [ ] T017 [US1] Cargar textos exactos de casos 08-09 desde `scripts/verify_triage_live.py` (`CASES[1]`, `CASES[4]`) con IDs exclusivos `TRIAGE-08/09` en `evals/datasets/triage_golden.json`
-- [ ] T018 [US1] Redactar caso 10 (Ingress Kubernetes producción, 35% timeouts) con ID exclusivo `TRIAGE-10` y expectativa P1/Platform-SRE en `evals/datasets/triage_golden.json`
-- [ ] T019 [US1] Verificar coherencia de etiquetas fijas y notas de criterio (sin ajustar por resultados futuros) en `evals/datasets/triage_golden.json`
+- [x] T015 [US1] Crear `evals/datasets/triage_golden.json` con 10 casos (`TRIAGE-01`..`TRIAGE-10`), metadatos `case_id/category`, inputs `incident_id/raw_text` y expectativas `severity/recommended_team/expected_agent_strategy/notes` (campos de `data-model.md`: `TriageGoldenCase.*`)
+- [x] T016 [US1] Cargar textos exactos de casos 01-07 desde `data/sample_incidents.json` (INC-1001/1002/1003/1004/1005/1007/1010) en `evals/datasets/triage_golden.json`
+- [x] T017 [US1] Cargar textos exactos de casos 08-09 desde `scripts/verify_triage_live.py` (`CASES[1]`, `CASES[4]`) con IDs exclusivos `TRIAGE-08/09` en `evals/datasets/triage_golden.json`
+- [x] T018 [US1] Redactar caso 10 (Ingress Kubernetes producción, 35% timeouts) con ID exclusivo `TRIAGE-10` y expectativa P1/Platform-SRE en `evals/datasets/triage_golden.json`
+- [x] T019 [US1] Verificar coherencia de etiquetas fijas y notas de criterio (sin ajustar por resultados futuros) en `evals/datasets/triage_golden.json`
 
 **Checkpoint**: US1 verificable de forma independiente con prueba offline del dataset.
 
@@ -85,15 +85,15 @@
 
 ### Tests for User Story 2 (offline)
 
-- [ ] T020 [P] [US2] Implementar `test_bdd_coincidencia_exacta_de_severidad_y_equipo_distingue_aciertos_y_desaciertos` en `tests/test_week4_triage_evals.py` (cubre `severity_exact_match` y `team_exact_match`, valores yes/no y explicación en español)
-- [ ] T021 [P] [US2] Implementar `test_bdd_contrato_de_dominio_detecta_literales_invalidos_y_respaldo_heuristico` en `tests/test_week4_triage_evals.py` (cubre literal inválido, `heuristic_baseline` y `heuristic_fallback`)
+- [x] T020 [P] [US2] Implementar `test_bdd_coincidencia_exacta_de_severidad_y_equipo_distingue_aciertos_y_desaciertos` en `tests/test_week4_triage_evals.py` (cubre `severity_exact_match` y `team_exact_match`, valores yes/no y explicación en español)
+- [x] T021 [P] [US2] Implementar `test_bdd_contrato_de_dominio_detecta_literales_invalidos_y_respaldo_heuristico` en `tests/test_week4_triage_evals.py` (cubre literal inválido, `heuristic_baseline` y `heuristic_fallback`)
 
 ### Implementation for User Story 2
 
-- [ ] T022 [P] [US2] Implementar scorer `severity_exact_match` en `evals/scorers/triage_scorers.py` usando `Feedback` yes/no con explicación en español
-- [ ] T023 [P] [US2] Implementar scorer `team_exact_match` en `evals/scorers/triage_scorers.py` usando `Feedback` yes/no con explicación en español
-- [ ] T024 [US2] Implementar scorer `domain_contract_and_strategy` en `evals/scorers/triage_scorers.py` validando literales con `typing.get_args(SeverityLevel)` y `typing.get_args(TeamName)` y comparando `strategy` contra `expected_agent_strategy`
-- [ ] T025 [US2] Asegurar mensajes de explicación en español para acierto/desacierto y casos de degradación en `evals/scorers/triage_scorers.py`
+- [x] T022 [P] [US2] Implementar scorer `severity_exact_match` en `evals/scorers/triage_scorers.py` usando `Feedback` yes/no con explicación en español
+- [x] T023 [P] [US2] Implementar scorer `team_exact_match` en `evals/scorers/triage_scorers.py` usando `Feedback` yes/no con explicación en español
+- [x] T024 [US2] Implementar scorer `domain_contract_and_strategy` en `evals/scorers/triage_scorers.py` validando literales con `typing.get_args(SeverityLevel)` y `typing.get_args(TeamName)` y comparando `strategy` contra `expected_agent_strategy`
+- [x] T025 [US2] Asegurar mensajes de explicación en español para acierto/desacierto y casos de degradación en `evals/scorers/triage_scorers.py`
 
 **Checkpoint**: US2 verificable de forma independiente sin runner ni juez.
 
@@ -107,14 +107,14 @@
 
 ### Tests for User Story 3 (offline)
 
-- [ ] T026 [US3] Implementar `test_bdd_juez_de_justificacion_queda_configurado_sin_llamadas_externas` en `tests/test_week4_triage_evals.py` (verifica nombre, modelo default/env, literal yes/no, `generate_rationale_first=True`, `aggregations=["mean"]`, rúbrica)
+- [x] T026 [US3] Implementar `test_bdd_juez_de_justificacion_queda_configurado_sin_llamadas_externas` en `tests/test_week4_triage_evals.py` (verifica nombre, modelo default/env, literal yes/no, `generate_rationale_first=True`, `aggregations=["mean"]`, rúbrica)
 
 ### Implementation for User Story 3
 
-- [ ] T027 [US3] Implementar `build_triage_rationale_judge(judge_model=None)` en `evals/scorers/triage_scorers.py` con `make_judge(name="triage_rationale_quality", model="gemini:/<modelo>")`
-- [ ] T028 [US3] Configurar resolución de modelo (`judge_model` arg > `GEMINI_JUDGE_MODEL` > `gemini-2.5-flash`) y `feedback_value_type=Literal["yes","no"]` en `evals/scorers/triage_scorers.py`
-- [ ] T029 [US3] Configurar `generate_rationale_first=True` y `aggregations=["mean"]` en `evals/scorers/triage_scorers.py`
-- [ ] T030 [US3] Redactar rúbrica en español basada solo en `inputs/outputs/expectations` (fundamentación, no alucinación, no copiar severidad sin sustento, no premiar verbosidad) en `evals/scorers/triage_scorers.py`
+- [x] T027 [US3] Implementar `build_triage_rationale_judge(judge_model=None)` en `evals/scorers/triage_scorers.py` con `make_judge(name="triage_rationale_quality", model="gemini:/<modelo>")`
+- [x] T028 [US3] Configurar resolución de modelo (`judge_model` arg > `GEMINI_JUDGE_MODEL` > `gemini-2.5-flash`) y `feedback_value_type=Literal["yes","no"]` en `evals/scorers/triage_scorers.py`
+- [x] T029 [US3] Configurar `generate_rationale_first=True` y `aggregations=["mean"]` en `evals/scorers/triage_scorers.py`
+- [x] T030 [US3] Redactar rúbrica en español basada solo en `inputs/outputs/expectations` (fundamentación, no alucinación, no copiar severidad sin sustento, no premiar verbosidad) en `evals/scorers/triage_scorers.py`
 
 **Checkpoint**: US3 verificable offline sin llamadas externas.
 
@@ -128,20 +128,20 @@
 
 ### Tests for User Story 4 (offline)
 
-- [ ] T031 [US4] Implementar `test_bdd_corridas_comparativas_registran_baseline_y_agente_con_contexto_aislado` en `tests/test_week4_triage_evals.py` (dos corridas, experimento correcto, aserción del wrapper `mlflow.trace`, aislamiento, contexto filtrado por `similar_incident_ids` por predicción, `--skip-judge`, sin simulación de resultados reales)
+- [x] T031 [US4] Implementar `test_bdd_corridas_comparativas_registran_baseline_y_agente_con_contexto_aislado` en `tests/test_week4_triage_evals.py` (dos corridas, experimento correcto, aserción del wrapper `mlflow.trace`, aislamiento, contexto filtrado por `similar_incident_ids` por predicción, `--skip-judge`, sin simulación de resultados reales)
 
 ### Implementation for User Story 4
 
-- [ ] T032 [US4] Implementar carga de dataset y huella/hash estable en `evals/run_triage_eval.py` para registrar `dataset_hash` en parámetros
-- [ ] T033 [US4] Implementar observador eval-only en `evals/run_triage_eval.py` con instancia nueva por predicción que envuelva `semantic_store.search_similar`, conserve `dataclasses.asdict` y filtre por `result.similar_incident_ids`
-- [ ] T034 [US4] Implementar factory de `predict_fn(incident_id, raw_text)` en `evals/run_triage_eval.py` que cree observador/agente por predicción y retorne `asdict(result)` + `retrieved_context` + `case_id` + `raw_strategy` (si aplica)
-- [ ] T035 [US4] Envolver predicción con `mlflow.trace` explícito en `evals/run_triage_eval.py` para capturar salida estructurada
-- [ ] T036 [US4] Implementar corrida `triage_rules_baseline` con `RuleBasedTriageClassifier(strategy="heuristic_baseline")` en `evals/run_triage_eval.py` (contrato real; no `strategy_name`)
-- [ ] T037 [US4] Implementar corrida `triage_langgraph_agent` con `LangGraphTriageAgent(semantic_search=observador, request_timeout=10.0)` en `evals/run_triage_eval.py` sin ocultar fallback
-- [ ] T038 [US4] Integrar `prepare_eval_environment()` y selección de experimento `incidentops-triage-evals` en `evals/run_triage_eval.py` sin tocar DB operativa ni `src/`
-- [ ] T039 [US4] Registrar parámetros trazables (`agent_model`, `judge_model`, `embedding_model`, `mlflow_version`, `dataset_hash`, `mode`, `concurrency`) y modo `--skip-judge` en `evals/run_triage_eval.py`
-- [ ] T040 [US4] Implementar manejo de errores claros cuando falte configuración real para corrida viva (sin fabricar métricas/resultados simulados) en `evals/run_triage_eval.py`
-- [ ] T041 [US4] Aplicar, si las expectativas de triaje no están cubiertas, ajuste mínimo de compatibilidad en `evals/inspect_eval.py` para leer `assessment.expectation` y reconocer `severity/recommended_team/expected_agent_strategy` sin romper deduplicación
+- [x] T032 [US4] Implementar carga de dataset y huella/hash estable en `evals/run_triage_eval.py` para registrar `dataset_hash` en parámetros
+- [x] T033 [US4] Implementar observador eval-only en `evals/run_triage_eval.py` con instancia nueva por predicción que envuelva `semantic_store.search_similar`, conserve `dataclasses.asdict` y filtre por `result.similar_incident_ids`
+- [x] T034 [US4] Implementar factory de `predict_fn(incident_id, raw_text)` en `evals/run_triage_eval.py` que cree observador/agente por predicción y retorne `asdict(result)` + `retrieved_context` + `case_id` + `raw_strategy` (si aplica)
+- [x] T035 [US4] Envolver predicción con `mlflow.trace` explícito en `evals/run_triage_eval.py` para capturar salida estructurada
+- [x] T036 [US4] Implementar corrida `triage_rules_baseline` con `RuleBasedTriageClassifier(strategy="heuristic_baseline")` en `evals/run_triage_eval.py` (contrato real; no `strategy_name`)
+- [x] T037 [US4] Implementar corrida `triage_langgraph_agent` con `LangGraphTriageAgent(semantic_search=observador, request_timeout=10.0)` en `evals/run_triage_eval.py` sin ocultar fallback
+- [x] T038 [US4] Integrar `prepare_eval_environment()` y selección de experimento `incidentops-triage-evals` en `evals/run_triage_eval.py` sin tocar DB operativa ni `src/`
+- [x] T039 [US4] Registrar parámetros trazables (`agent_model`, `judge_model`, `embedding_model`, `mlflow_version`, `dataset_hash`, `mode`, `concurrency`) y modo `--skip-judge` en `evals/run_triage_eval.py`
+- [x] T040 [US4] Implementar manejo de errores claros cuando falte configuración real para corrida viva (sin fabricar métricas/resultados simulados) en `evals/run_triage_eval.py`
+- [x] T041 [US4] Aplicar, si las expectativas de triaje no están cubiertas, ajuste mínimo de compatibilidad en `evals/inspect_eval.py` para leer `assessment.expectation` y reconocer `severity/recommended_team/expected_agent_strategy` sin romper deduplicación
 
 **Checkpoint**: US4 verificable offline con dobles; no requiere Gemini/Docker/MLflow real.
 
@@ -152,10 +152,10 @@
 **Purpose**: Confirmar calidad local de la implementación antes de cualquier corrida real.
 **Traceability**: FR-016, FR-017, SC-002..SC-005; `quickstart.md`.
 
-- [ ] T042 Ejecutar `uv run ruff check src/ evals/ tests/` y corregir hallazgos solo en alcance permitido (`evals/` y `tests/`) registrando evidencia en terminal
-- [ ] T043 Ejecutar `uv run pytest -v tests/test_week4_triage_evals.py` y asegurar 5 BDD verdes en `tests/test_week4_triage_evals.py`
-- [ ] T044 Ejecutar `uv run pytest -v` completo y confirmar ausencia de regresiones en pruebas existentes del repositorio
-- [ ] T045 Verificar que no hubo cambios en `src/`, datasets históricos, ni evidencia histórica (`git status`/revisión de rutas) antes de pasar a ejecución real
+- [x] T042 Ejecutar `uv run ruff check src/ evals/ tests/` y corregir hallazgos solo en alcance permitido (`evals/` y `tests/`) registrando evidencia en terminal
+- [x] T043 Ejecutar `uv run pytest -v tests/test_week4_triage_evals.py` y asegurar 5 BDD verdes en `tests/test_week4_triage_evals.py`
+- [x] T044 Ejecutar `uv run pytest -v` completo y confirmar ausencia de regresiones en pruebas existentes del repositorio
+- [x] T045 Verificar que no hubo cambios en `src/`, datasets históricos, ni evidencia histórica (`git status`/revisión de rutas) antes de pasar a ejecución real
 
 **Checkpoint**: Implementación offline validada. Sigue pendiente ejecución real.
 

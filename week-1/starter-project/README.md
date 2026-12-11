@@ -83,3 +83,23 @@ Gemini. PostgreSQL de evaluación y MLflow usan el perfil `eval` y volúmenes pr
 La implementación, el dataset y las pruebas están en `evals/` y
 `tests/test_week4_dedup_evals.py`. Las corridas se consultan en MLflow o con
 `python -m evals.inspect_eval`; los reportes temporales no se versionan.
+
+## Taller autónomo — Semana 4: evaluación del triaje (H006)
+
+La [bitácora EVALS_LOG.md](EVALS_LOG.md) reúne las métricas reales, las decisiones
+arquitectónicas y la auditoría de las justificaciones. La [Feature 006](specs/006-triage-agent-evals/)
+y el [ADR de evaluación](docs/adr/008-plataforma-evaluacion-agentes-mlflow.md)
+documentan el diseño. El conjunto fijo contiene diez incidentes y cuatro evaluadores.
+
+```bash
+uv run ruff check src/ evals/ tests/
+uv run pytest -v
+docker compose --env-file .env -p incidentops-week4-evals --profile eval up -d db-eval mlflow
+uv run --env-file .env python -m evals.run_triage_eval
+uv run --env-file .env python -m evals.inspect_eval --experiment incidentops-triage-evals --output evals/triage_report.md
+```
+
+La ejecución documentada usa MLflow en `http://localhost:5001` y la base aislada en
+el puerto 5433. `--skip-judge` omite el juez, pero sigue ejecutando el agente y
+requiere sus servicios. Las pruebas automatizadas sí funcionan sin servicios ni claves.
+La revisión humana utiliza los [diez casos reales](evidencias/h006/revision-humana.md).

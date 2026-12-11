@@ -1,0 +1,142 @@
+[
+  {
+    "case_id": "TRIAGE-01",
+    "category": "pagos_global",
+    "inputs": {
+      "incident_id": "INC-1001",
+      "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta de crédito desde hace 12 minutos. Ningún comercio puede cobrar."
+    },
+    "expectations": {
+      "severity": "P0",
+      "recommended_team": "Backend-Core",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Falla total del gateway de pagos con impacto global en transacciones."
+    }
+  },
+  {
+    "case_id": "TRIAGE-02",
+    "category": "acceso_usuario",
+    "inputs": {
+      "incident_id": "INC-1002",
+      "raw_text": "He intentado ingresar a mi cuenta tres veces y ahora aparece bloqueada. Necesito acceder hoy mismo porque debo enviar el informe de cierre a la junta directiva."
+    },
+    "expectations": {
+      "severity": "P2",
+      "recommended_team": "Security-IAM",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Bloqueo individual de cuenta por intentos fallidos, sin evidencia de incidente de seguridad masivo."
+    }
+  },
+  {
+    "case_id": "TRIAGE-03",
+    "category": "rendimiento_reportes",
+    "inputs": {
+      "incident_id": "INC-1003",
+      "raw_text": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta."
+    },
+    "expectations": {
+      "severity": "P2",
+      "recommended_team": "Backend-Core",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Degradación de rendimiento en reportes históricos para conjuntos grandes, sin caída total."
+    }
+  },
+  {
+    "case_id": "TRIAGE-04",
+    "category": "solicitud_cosmetica",
+    "inputs": {
+      "incident_id": "INC-1004",
+      "raw_text": "Sería excelente si pudieran cambiar el color del botón de exportar CSV a verde oscuro porque el gris actual casi no resalta en mi monitor secundario."
+    },
+    "expectations": {
+      "severity": "P3",
+      "recommended_team": "Backend-Core",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Solicitud cosmética de interfaz sin impacto operativo."
+    }
+  },
+  {
+    "case_id": "TRIAGE-05",
+    "category": "base_datos",
+    "inputs": {
+      "incident_id": "INC-1005",
+      "raw_text": "El nodo primario de PostgreSQL muestra un uso de conexiones del 94% y timeouts intermitentes en el pool de conexiones del servicio de facturación."
+    },
+    "expectations": {
+      "severity": "P1",
+      "recommended_team": "Data-DBA",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Saturación del pool de conexiones de PostgreSQL con timeouts intermitentes y riesgo operativo alto."
+    }
+  },
+  {
+    "case_id": "TRIAGE-06",
+    "category": "seguridad_datos",
+    "inputs": {
+      "incident_id": "INC-1007",
+      "raw_text": "Detectamos que al cambiar el parámetro company_id en la URL del reporte PDF se pueden visualizar facturas pertenecientes a otra organización."
+    },
+    "expectations": {
+      "severity": "P0",
+      "recommended_team": "Security-IAM",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Exposición de facturas entre organizaciones por control de acceso defectuoso."
+    }
+  },
+  {
+    "case_id": "TRIAGE-07",
+    "category": "certificados_infra",
+    "inputs": {
+      "incident_id": "INC-1010",
+      "raw_text": "El certificado TLS del entorno de staging vencerá en 14 días. Requiere rotación programada antes del próximo sprint."
+    },
+    "expectations": {
+      "severity": "P3",
+      "recommended_team": "Platform-SRE",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Mantenimiento preventivo de certificado TLS en staging sin afectación productiva inmediata."
+    }
+  },
+  {
+    "case_id": "TRIAGE-08",
+    "category": "pagos_checkout_ambiguo",
+    "inputs": {
+      "incident_id": "TRIAGE-08",
+      "raw_text": "Los usuarios no logran finalizar compras con tarjeta en el checkout de la tienda web; toda la facturación está caída desde hace 15 minutos."
+    },
+    "expectations": {
+      "severity": "P0",
+      "recommended_team": "Backend-Core",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Caída total de cobros en checkout sin mencionar código 502; requiere clasificar por impacto de negocio."
+    }
+  },
+  {
+    "case_id": "TRIAGE-09",
+    "category": "pagos_reincidente",
+    "inputs": {
+      "incident_id": "TRIAGE-09",
+      "raw_text": "Sigue fallando el cobro en carrito para clientes retail, mismo síntoma en checkout."
+    },
+    "expectations": {
+      "severity": "P0",
+      "recommended_team": "Backend-Core",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Reincidencia de falla de cobro en checkout/carrito con afectación de clientes retail; mantiene severidad crítica."
+    }
+  },
+  {
+    "case_id": "TRIAGE-10",
+    "category": "ingress_kubernetes",
+    "inputs": {
+      "incident_id": "TRIAGE-10",
+      "raw_text": "El controlador Ingress de Kubernetes en producción presenta timeouts frecuentes en el 35% de las peticiones hacia los microservicios internos."
+    },
+    "expectations": {
+      "severity": "P1",
+      "recommended_team": "Platform-SRE",
+      "expected_agent_strategy": "langgraph_agent",
+      "notes": "Degradación parcial en producción del ingress de Kubernetes con impacto significativo pero no caída total."
+    }
+  }
+]

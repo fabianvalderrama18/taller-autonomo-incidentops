@@ -13,6 +13,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.application.ports import IncidentSemanticSearchPort
+from src.adapters.outbound.observability import configure_mlflow_tracing
 from src.domain.models import SeverityLevel, TeamName, TriageResult
 from src.domain.triage_classifier import (
     COMPONENTS,
@@ -78,6 +79,7 @@ class LangGraphTriageAgent:
         model: Any = None,
         request_timeout: float = 10.0,
     ) -> None:
+        configure_mlflow_tracing()
         self.semantic_search = semantic_search
         self._model = model
         self.request_timeout = request_timeout

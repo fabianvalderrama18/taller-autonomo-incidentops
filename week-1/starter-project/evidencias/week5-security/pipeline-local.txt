@@ -1,0 +1,3 @@
+Checked 142 packages in 39ms
+CI YAML OK: eventos, permisos mínimos y cobertura verificados.
+Compose OK

@@ -14,3 +14,9 @@ __pycache__/
 /evals/*report*.md
 /mlruns/
 /mlartifacts/
+
+# Cobertura local; los resultados legibles se conservan en evidencias/.
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml

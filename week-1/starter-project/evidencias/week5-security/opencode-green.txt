@@ -1,0 +1,53 @@
+## GREEN implementado
+
+### Seguridad V2 — deduplicador LangGraph
+- Nuevo `src/adapters/outbound/agent_guardrails.py` con:
+  - `GuardrailAssessment`, `inspect_and_sanitize_text(max_chars=4000)`
+  - `wrap_untrusted_xml`, `sanitize_similar_matches`
+  - `enforce_dedup_security_guard`
+- Detecta directivas ES/EN, roles, overrides, IDs forzados y etiquetas `<untrusted_*>`.
+- Escapa cierres XML y atributos `id` maliciosos; no muta los dataclasses.
+- `langgraph_duplicate_detector.py` usa `SystemMessage` + `HumanMessage` con XML no confiable, filtra IDs ajenos y contiene inyección directa/RAG incluso si el modelo obedece.
+- Registra `agent.*`, `guardrail.*`, `guardrail.candidate_ids` y `dedup.is_duplicate`; también en la ruta sin candidatos y en el fallback por error del modelo.
+
+### Seguridad V3 — MCP
+- `UNTRUSTED_CONTENT_WARNING` e `is_mcp_readonly_enabled()`.
+- `create_incident` lanza `PermissionError` antes de `_errores` y antes de resolver la factory.
+- Resumen y `search_similar_incidents` incluyen `untrusted_content_warning`.
+- Docstrings actualizados y `INCIDENTOPS_MCP_READONLY=false` en `.env.example`.
+- Corregido el alcance del hallazgo RED: `search_similar_incidents` ya existía; faltaba la advertencia.
+
+### Pruebas y cobertura
+- Ampliado `tests/test_week5_security_edd.py`.
+- Creado `tests/test_week5_quality_coverage.py` con SLA, triaje, errores reales de aplicación, duplicados con SQLite aislado, búsqueda semántica y clasificador inválido/con excepción.
+- Ajustadas las pruebas que asumían prompts como cadena o igualdad exacta del resumen MCP, conservando las comprobaciones.
+- Auditoría QA en `evidencias/week5-security/auditoria-qa.md` con las cuatro señales de “prueba engañosa”.
+
+### Comandos ejecutados realmente
+```text
+uv run ruff check src/ evals/ tests/
+→ All checks passed!
+
+uv run pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80
+→ 259 passed, 94 subtests passed
+→ 95.08 % de cobertura (sin omit/exclude/pragmas)
+
+uv run python -m src.triage_rules
+uv run python -m src.sla_calculator
+uv run python -m unittest discover -s tests -q
+→ 20 tests OK
+
+uv run python -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"
+→ CI YAML OK
+
+docker compose --profile eval config -q
+→ Compose OK
+```
+
+Evidencias guardadas en:
+- `evidencias/week5-security/green-ruff.txt`
+- `evidencias/week5-security/green-coverage.txt`
+- `evidencias/week5-security/plan-green.md`
+- `evidencias/week5-security/auditoria-qa.md`
+
+No se ejecutaron Gemini, MLflow real, PostgreSQL, Docker runtime ni servidores MCP live; tampoco se hicieron commits ni se modificaron dataset, seed, scorers o evidencia RED.

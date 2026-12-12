@@ -212,7 +212,10 @@ def test_herramienta_mcp_expone_busqueda_y_valida(monkeypatch):
         mcp_server, "_database_service", lambda: IncidentService(RepositorioFalso(), store)
     )
 
-    assert search_similar_incidents("error 502", limit=2, only_open=False) == [
+    resultados = search_similar_incidents("error 502", limit=2, only_open=False)
+    advertencia = resultados[0].pop("untrusted_content_warning", None)
+    assert isinstance(advertencia, str) and advertencia.strip()
+    assert resultados == [
         {
             "incident_id": "INC-1",
             "title": "Cuenta bloqueada",

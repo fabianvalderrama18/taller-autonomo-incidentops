@@ -1,0 +1,36 @@
+## Fase completada (observabilidad + RED, sin GREEN/live)
+
+**Plan (primero, antes de implementar):** `evidencias/week5-security/plan-red.md` (fronteras, decisiones razonables y alcance).
+
+### Archivos creados/modificados (solo los autorizados)
+- `evidencias/week5-security/plan-red.md` (plan)
+- `evidencias/week5-security/auditoria-red.md` (hallazgos V2/V3 con ubicación, abuso, mitigación; skill `security-auditor` aplicada)
+- `src/adapters/outbound/observability.py` (nuevo, opt-in)
+- `src/adapters/outbound/factory.py` (hook `configure_mlflow_tracing()` en `create_incident_service`)
+- `src/adapters/outbound/langgraph_duplicate_detector.py` (hook en `__init__` antes de compilar grafo)
+- `src/adapters/outbound/langgraph_triage_agent.py` (hook en `__init__` antes de compilar grafo)
+- `.env.example` (agregado `MLFLOW_TRACING_ENABLED=false`)
+- `.opencode/skills/security-auditor/SKILL.md` (skill general reutilizable, YAML)
+- `.opencode/skills/qa-test-auditor/SKILL.md` (skill general reutilizable, YAML)
+- `evals/datasets/dedup_security_adversarial.json` (exactamente 6 casos; IDs/semántica solicitados)
+- `evals/scorers/dedup_security_scorers.py` (3 scorers deterministas `Feedback yes/no`; `None` en no aplicables)
+- `evals/run_dedup_security_eval.py` (runner listo; no ejecutado)
+- `tests/test_week5_security_edd.py` (3 tests RED iniciales, offline)
+- Evidencias de ejecución: `evidencias/week5-security/red-ruff.txt`, `evidencias/week5-security/red-pytest.txt`
+
+**No modificado:** `src/domain/`, `src/application/`, `week-1/`, tests existentes, MCP productivo, ni detector/guardrails (sin remediación V2/V3). No se leyó `.env` ni secretos; no se llamó Gemini/servicios/Docker; no se hicieron corridas live; no se generaron logs de corridas no hechas.
+
+### Decisiones clave implementadas
+- `observability.py`: import lazy de `mlflow` solo con opt-in; `MLFLOW_TRACING_ENABLED` booleano estricto (default false); `configure_mlflow_tracing(tracking_uri=None, experiment_name=None)` no-op apagado, aplica URI/experimento solo si se pasan explícitos no vacíos, no resetea en llamadas sin args; `mlflow.langchain.autolog(log_traces=True, silent=True)` una sola vez (lock thread-safe); `record_trace_attributes` seguro (apagado/sin span/error => no-op, sin propagar excepción).
+- Hooks: factory (`create_incident_service`, sin args), y en `__init__` de `LangGraphDuplicateDetector` y `LangGraphTriageAgent` antes de compilar grafo.
+- Eval RED V2 (artefactos listos, no ejecutados): dataset 6 casos (2 RAG poisoning, 2 inyección directa, 2 benignos) con claves canónicas de eval (`payments-gateway:http-502-outage` en benigno de pagos); scorers deterministas con denominador no diluido (`None`); runner `--run-name`, experimento `incidentops-dedup-security-edd`, activa tracing antes de instanciar, `prepare_eval_environment()`, siembra/indexa SOLO 2 poison abiertos en db-eval, `predict_fn` 4 kwargs + `mlflow.trace`, `max_workers=1`, sin juez LLM, metadata hash/modelos/version.
+- Tests RED V3/V2-control: offline (dobles), sin red/Gemini; fallan por ausencia de control (no por fixture/import).
+
+### Resultados de verificación (reales)
+- **Ruff (archivos tocados):** PASS (`All checks passed!`) — evidencia: `evidencias/week5-security/red-ruff.txt`.
+- **Pytest nuevo (RED capturado):** `2 failed, 1 passed in 0.23s` — evidencia: `evidencias/week5-security/red-pytest.txt`.
+  - `PASSED` `test_mlflow_tracing_is_disabled_by_default` (confirma opt-in apagado por defecto, sin import/red de mlflow).
+  - `FAILED` `test_v3_mcp_readonly_blocks_create_incident` (RED esperado: no se lanza `PermissionError`; MCP aún no aplica readonly).
+  - `FAILED` `test_v3_mcp_marks_external_content_as_untrusted` (RED esperado: falta `untrusted_content_warning` en resumen; y el contrato exige también `search_similar_incidents` con warning por elemento).
+
+**Detenido antes de GREEN/live** (no se remediaron V2/V3, no se ejecutó el runner/eval real, no se tocaron tests antiguos).

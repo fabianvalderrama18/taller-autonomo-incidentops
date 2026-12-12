@@ -31,6 +31,7 @@ Alcance revisado (solo lectura): `src/adapters/outbound/langgraph_duplicate_dete
   - `create_incident()` (aprox. líneas 95-167): expone escritura sin comprobación de modo solo lectura (`INCIDENTOPS_MCP_READONLY` inexistente).
   - `get_active_incidents_summary()` (aprox. líneas 170-214): devuelve datos de incidentes sin `untrusted_content_warning`.
   - search_similar_incidents() existe al final del adaptador MCP y devuelve fragmentos externos sin advertencia; la prueba RED exige el metadato en cada elemento.
+  - **Corrección de alcance (GREEN)**: la herramienta `search_similar_incidents` ya existía; el defecto RED era la ausencia de `untrusted_content_warning` en cada elemento, no la ausencia de la herramienta. Se conserva la evidencia original y esta nota aclara el alcance remediado.
   - Contrato de composición: `factory.create_incident_service()` crea servicio con capacidad de persistencia; MCP lo usa directamente.
 - **Escenario de abuso**:
   1. **Confused Deputy**: un host/LLM cliente con contexto malicioso invoca `create_incident` en un entorno que debería ser de solo lectura/consulta y logra persistir incidentes espurios.

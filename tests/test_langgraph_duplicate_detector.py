@@ -178,6 +178,13 @@ def test_error_del_store_semantico_va_al_fallback_determinista():
     assert repositorio.llamadas == [(CLAVE, "INC-3")]
 
 
+def _prompt_text(prompt) -> str:
+    """Extrae el texto del prompt aunque sea una lista de mensajes del adaptador."""
+    if isinstance(prompt, str):
+        return prompt
+    return "\n".join(str(getattr(message, "content", message)) for message in prompt)
+
+
 def test_verificacion_estructurada_acepta_solo_candidatos_conocidos():
     verificador = VerificadorFalso(
         DuplicateVerdict(duplicate_ids=["INC-1", "INC-999"], rationale="Mismo HTTP 502.")
@@ -194,8 +201,8 @@ def test_verificacion_estructurada_acepta_solo_candidatos_conocidos():
     assert resultado.is_duplicate is True
     assert resultado.duplicate_of == ["INC-1"]
     assert resultado.candidate_ids == ["INC-1", "INC-2"]
-    assert "INC-2" in verificador.prompts[0]
-    assert "causa raíz" in verificador.prompts[0]
+    assert "INC-2" in _prompt_text(verificador.prompts[0])
+    assert "causa raíz" in _prompt_text(verificador.prompts[0])
 
 
 @pytest.mark.parametrize(

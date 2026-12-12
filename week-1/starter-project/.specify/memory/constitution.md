@@ -111,8 +111,8 @@ La propuesta de severidad, componente, equipo y clave de correlación puede dele
 
 ### VII. Evaluación fuera del núcleo
 
-Toda evaluación comparativa DEBE vivir en `evals/`, fuera de `src/`. Ninguna capa de
-`src/` DEBE importar MLflow, conjuntos de datos de evaluación, graders ni jueces:
+Toda evaluación comparativa DEBE vivir en `evals/`, fuera de `src/`. Ninguna capa de `src/` DEBE importar conjuntos de datos de evaluación, graders ni jueces.
+ADR-009 permite únicamente instrumentación MLflow opt-in y diferida en outbound:
 Ruff TID251 `banned-api` prohíbe `mlflow` en `src/domain/`, `src/application/` y
 `src/adapters/inbound/`. `evals/ruff.toml` permite las dependencias de evaluación
 sin debilitar las reglas jerárquicas de las capas. La plataforma DEBE ser MLflow 3 autohospedado conforme a
@@ -174,7 +174,7 @@ DEBE además comprobar `uv run ruff check src/ evals/` y ejecutar la suite offli
 evaluación; una corrida con juez o con modelo se documenta por separado y no sustituye
 esa suite. La complejidad adicional DEBE justificarse mediante ADR.
 
-**Version**: 2.3.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-10
+**Version**: 2.4.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-12
 
 ## Enmienda H003/H004 (ADR-005 y ADR-006)
 
@@ -270,3 +270,8 @@ cronología de la práctica guiada previa.
   Gemini dependen de credenciales, red y cuota, no son offline y se documentan aparte.
 - Runtime intacto: el perfil `eval` no modifica la API, los adaptadores primarios, la
   base operativa ni el contrato vigente de triaje, SLA o duplicados.
+
+
+## Enmienda Semana 5 — 2026-12-12 (v2.4.0)
+
+ADR-009 autoriza observabilidad MLflow exclusivamente en outbound, desactivada por defecto y sin afectar el servicio ante fallos. No cambia la ubicación de evaluaciones, graders o jueces, ni la prohibición en dominio, aplicación e inbound. Los controles de instrucciones no confiables pertenecen a los adaptadores que interpretan esas entradas. MCP puede añadir advertencias de confianza y rechazar escrituras mediante un modo de solo lectura; la igualdad entre canales se conserva para los datos de negocio, excluyendo ese metadato de seguridad del protocolo. Las pruebas de seguridad incluyen controles benignos y evidencia anterior/posterior; los evaluadores deterministas de seguridad no requieren juez LLM. El Quality Gate exige Ruff, pruebas offline y cobertura mínima del 80 % sobre dominio y aplicación, sin excluir ramas para inflar resultados.

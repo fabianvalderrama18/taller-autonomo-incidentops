@@ -131,6 +131,8 @@ async def test_bdd_resumen_de_activos_coincide_entre_canales(
         ],
     )
     assert por_terminal.exit_code == 0, por_terminal.output
+    advertencia = por_mcp.pop("untrusted_content_warning", None)
+    assert isinstance(advertencia, str) and advertencia.strip()
     assert por_mcp == por_web == json.loads(por_terminal.stdout)
 
 

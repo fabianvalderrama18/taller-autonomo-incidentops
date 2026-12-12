@@ -55,3 +55,11 @@
 - Cierre de integración H005 (2026-12-01): Gemini 3.5 flash lite y embeddings 001
   verificados por MCP/OpenCode; caso 4 con fallback inicial y reintento P0, caso 6
   sin clave. Evidencias nuevas en h005/cierre, sin sustituir registros previos.
+
+
+## Semana 5 — práctica guiada de seguridad (2026-12-12)
+- Constitución 2.4.0 / ADR-009: MLflow diferido solo en outbound para instrumentación opt-in. MLFLOW_TRACING_ENABLED=false por defecto; graders y datasets siguen en evals/.
+- Deduplicación sanea/delimita texto no confiable y aplica guardrail determinista también en fallback; no cambia dominio ni aplicación. Las reglas por patrones son defensa limitada, no inmunidad universal.
+- INCIDENTOPS_MCP_READONLY=true rechaza create_incident antes de resolver el servicio. MCPReadOnlyError es PermissionError y ToolError para conservar un rechazo legible en protocolo. Summary y cada resultado search llevan untrusted_content_warning adicional a los datos de negocio.
+- Evaluación repetible: uv run --env-file /ruta/.env python -m evals.run_dedup_security_eval --run-name nombre. Usa solo db-eval, seis casos y cero jueces LLM; comparación en evidencias/week5-security/resultado.md.
+- Quality Gate: uv run ruff check src/ evals/ tests/; uv run pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80; docker compose --profile eval config -q. CI en .github/workflows/ci.yml, sin claves ni servicios externos durante pruebas.

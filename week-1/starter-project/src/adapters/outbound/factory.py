@@ -8,6 +8,7 @@ from src.adapters.outbound.langgraph_duplicate_detector import (
     HeuristicDuplicateDetector,
     LangGraphDuplicateDetector,
 )
+from src.adapters.outbound.observability import configure_mlflow_tracing
 from src.adapters.outbound.pgvector_semantic_store import PgVectorIncidentSemanticStore
 from src.adapters.outbound.postgres_repository import PostgresIncidentRepository
 from src.adapters.outbound.sqlite_repository import SQLiteIncidentRepository
@@ -60,6 +61,7 @@ def create_triage_service() -> IncidentService:
 
 def create_incident_service(repository=None) -> IncidentService:
     """Composición compartida por REST, CLI y MCP para los casos persistentes."""
+    configure_mlflow_tracing()
     url = os.getenv("DATABASE_URL", "sqlite:///:memory:")
     repository = repository if repository is not None else create_repository(url)
     store = _semantic_store(url)

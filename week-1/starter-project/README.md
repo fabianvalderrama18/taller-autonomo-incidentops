@@ -103,3 +103,25 @@ La ejecución documentada usa MLflow en `http://localhost:5001` y la base aislad
 el puerto 5433. `--skip-judge` omite el juez, pero sigue ejecutando el agente y
 requiere sus servicios. Las pruebas automatizadas sí funcionan sin servicios ni claves.
 La revisión humana utiliza los [diez casos reales](evidencias/h006/revision-humana.md).
+
+
+## Práctica guiada — Semana 5: seguridad y Quality Gate
+
+La práctica protege la deduplicación frente a instrucciones no confiables y añade
+mínimo privilegio a MCP. [Resultados y evidencias RED/GREEN](evidencias/week5-security/resultado.md).
+La observabilidad es opcional (MLFLOW_TRACING_ENABLED=false por defecto) y el modo
+MCP de solo lectura se activa con INCIDENTOPS_MCP_READONLY=true. Los detalles de
+la frontera arquitectónica están en [ADR-009](docs/adr/009-observabilidad-opt-in-en-adaptadores.md).
+
+```bash
+uv sync --frozen
+uv run ruff check src/ evals/ tests/
+uv run pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80
+docker compose --profile eval config -q
+uv run --env-file .env python -m evals.run_dedup_security_eval --run-name dedup_hardened_after
+```
+
+La última orden requiere Gemini y los servicios aislados del perfil eval. No usa
+juez LLM. Las pruebas de CI son offline y no requieren claves. El flujo de
+[GitHub Actions](https://github.com/fabianvalderrama18/taller-autonomo-incidentops/actions/workflows/ci.yml)
+verifica main, ramas entregable-* y pull requests hacia main.

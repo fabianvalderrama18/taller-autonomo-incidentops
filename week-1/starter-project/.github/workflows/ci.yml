@@ -1,0 +1,42 @@
+name: Calidad IncidentOps
+
+on:
+  push:
+    branches: [main, 'entregable-*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MLFLOW_TRACING_ENABLED: 'false'
+      INCIDENTOPS_MCP_READONLY: 'false'
+      GEMINI_API_KEY: ''
+      GOOGLE_API_KEY: ''
+      MLFLOW_DISABLE_AGENT_HINT: '1'
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.8'
+          python-version: '3.13'
+          enable-cache: true
+      - name: Instalar dependencias bloqueadas
+        run: uv sync --frozen
+      - name: Revisar estilo y fronteras
+        run: uv run --frozen ruff check src/ evals/ tests/
+      - name: Pruebas offline y cobertura mínima
+        run: uv run --frozen pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80
+      - name: Validar Compose
+        run: docker compose --profile eval config -q

@@ -176,6 +176,13 @@ class LLMDeterministaFalso:
         )
 
 
+def _prompt_text(prompt) -> str:
+    """Extrae el texto del prompt aunque sea una lista de mensajes del adaptador."""
+    if isinstance(prompt, str):
+        return prompt
+    return "\n".join(str(getattr(message, "content", message)) for message in prompt)
+
+
 def _incidente(incident_id: str, clave: str) -> Incident:
     return Incident(
         incident_id,
@@ -232,7 +239,7 @@ def test_duplicado_parafraseado_inc_3101_inc_3102():
     assert resultado.strategy == STRATEGY_SEMANTIC
     assert resultado.candidate_ids == ["INC-3101"]
     assert "HTTP 502" in resultado.rationale
-    assert len(llm.prompts) == 1 and "INC-3101" in llm.prompts[0]
+    assert len(llm.prompts) == 1 and "INC-3101" in _prompt_text(llm.prompts[0])
     assert repositorio.busquedas_por_clave == []
     assert store.consultas[0]["min_similarity"] == 0.50
     assert store.consultas[0]["only_open"] is True

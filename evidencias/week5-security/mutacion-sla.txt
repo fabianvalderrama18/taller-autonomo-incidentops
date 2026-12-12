@@ -1,0 +1,23 @@
+Mutación controlada en copia temporal: vencimiento > se cambió a >=.
+El código del repositorio no se modificó. La prueba del límite exacto debe fallar.
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_sla_p0_continuo_alcanza_el_plazo_sin_vencer_y_escala ___________
+
+    def test_sla_p0_continuo_alcanza_el_plazo_sin_vencer_y_escala():
+        incidente = _incidente("P0-1", "P0", datetime(2026, 11, 8, 8, 0))
+    
+        evaluacion = evaluate_sla_status(incidente, datetime(2026, 11, 8, 9, 0))
+    
+        assert evaluacion.elapsed_minutes == 60
+        assert evaluacion.allowed_minutes == 60
+        assert evaluacion.remaining_minutes == 0
+>       assert evaluacion.is_breached is False
+E       AssertionError: assert True is False
+E        +  where True = SLAEvaluation(incident_id='P0-1', severity='P0', elapsed_minutes=60, allowed_minutes=60, remaining_minutes=0, is_breached=True, requires_escalation=True).is_breached
+
+tests/test_week5_quality_coverage.py:76: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_week5_quality_coverage.py::test_sla_p0_continuo_alcanza_el_plazo_sin_vencer_y_escala
+1 failed in 0.11s

@@ -1,0 +1,18 @@
+TID251 `mlflow` is banned: La evaluación experimental pertenece exclusivamente a evals/.
+ --> src/domain/_check.py:1:8
+  |
+1 | import mlflow
+  |        ^^^^^^
+
+F401 [*] `mlflow` imported but unused
+ --> src/domain/_check.py:1:8
+  |
+1 | import mlflow
+  |        ^^^^^^
+help: Remove unused import: `mlflow`
+  |
+  - import mlflow
+  |
+
+Found 2 errors.
+[*] 1 fixable with `--fix`.

@@ -10,6 +10,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 from src.application.ports import IncidentRepositoryPort, IncidentSemanticSearchPort
+from src.adapters.outbound.observability import configure_mlflow_tracing
 from src.domain.models import DuplicateDetectionResult, Incident, SimilarIncidentMatch
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
@@ -108,6 +109,7 @@ class LangGraphDuplicateDetector:
         heuristic: HeuristicDuplicateDetector | None = None,
         request_timeout: float = DEFAULT_REQUEST_TIMEOUT,
     ) -> None:
+        configure_mlflow_tracing()
         self.semantic_search = semantic_search
         self.model = model or os.getenv("GEMINI_MODEL") or DEFAULT_MODEL
         self.request_timeout = request_timeout

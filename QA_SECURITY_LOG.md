@@ -107,4 +107,4 @@ La API registraba globalmente ValueError como 422 y devolvía str(exc). Incorpor
 
 ### Registro de revisión
 
-Los hallazgos y las correcciones se presentaron a Alvaro Fabian Valderrama Fonseca para revisión. La confirmación humana está pendiente; este registro no atribuye una revisión que aún no se haya recibido.
+El 2026-12-15, Alvaro Fabian Valderrama Fonseca revisó las explicaciones de los dos hallazgos y confirmó su acuerdo con las correcciones: exigir la respuesta de negocio exacta en la prueba y devolver un mensaje genérico ante errores internos. La confirmación se recibió en la conversación con la respuesta «Sí, estoy de acuerdo». Este registro acredita la revisión de esos ejemplos y sus correcciones, sin atribuir una inspección exhaustiva del código.

@@ -2,7 +2,7 @@
 
 **Spec**: `specs/007-security-hardening-gates/spec.md`  
 **Plan**: `specs/007-security-hardening-gates/plan.md`  
-**Estado**: implementación y verificación técnica completas; confirmación humana de la bitácora pendiente.
+**Estado**: implementación, verificación técnica y revisión humana de los dos ejemplos completas; límites de las corridas reales documentados.
 
 ## Fase 0 — Gobernanza y documentación
 
@@ -64,7 +64,7 @@
 
 - [x] T040 Completar la auditoría STRIDE con hallazgos y mitigaciones verificadas.
 - [x] T041 Crear `QA_SECURITY_LOG.md` con resultados reales y ejemplos de revisión.
-- [ ] T043 Incorporar la confirmación humana de los dos ejemplos cuando se reciba.
+- [x] T043 Registrar la confirmación humana de los dos ejemplos, recibida el 2026-12-15.
 - [x] T042 Actualizar `AGENTS.md` y `docs/ROADMAP.md` con el estado final.
 
 ## Dependencias

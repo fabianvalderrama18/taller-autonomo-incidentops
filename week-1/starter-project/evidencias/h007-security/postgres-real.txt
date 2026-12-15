@@ -1,0 +1,3 @@
+PostgreSQL real: inserción/upsert, get, ID SQL tratado como dato, duplicados con/sin exclusión, activos filtrados: OK
+pgvector real: similitud, límite, estados abiertos/resueltos y exclusión con consulta estática: OK
+Filas sintéticas eliminadas; corpus de evaluación conservado.

@@ -1,3 +1,5 @@
+> Registro de la fase PLAN/RED. El cierre posterior y sus evidencias están en QA_SECURITY_LOG.md y evidencias/h007-security/auditoria-final.md.
+
 # Checklist de requisitos — H007
 
 **Spec**: `specs/007-security-hardening-gates/spec.md`  

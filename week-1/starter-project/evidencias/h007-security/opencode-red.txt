@@ -1,0 +1,39 @@
+I'll start by reading the workshop instructions and the governing documents.
+
+Now I'll execute the causal workflow. First, the H007 roadmap row.
+
+Fase **PLAN → RED de H007 completada**. `src/` y `week-1/` permanecen sin cambios; no hubo commit, push, Docker, PostgreSQL ni llamadas reales a Gemini.
+
+## Entregables creados/modificados
+
+**Gobierno y decisiones**
+- `docs/ROADMAP.md`: fila H007 y correspondencia de numeración (el «ADR-007» del enunciado es el ADR-010 canónico; el 007 ya pertenece a H005, el 008 a MLflow y el 009 a observabilidad).
+- `docs/adr/010-estrategia-seguridad-y-guardrails-en-adaptadores.md`: MADR estricto, opción C, con trade-offs y diagrama.
+- `.specify/memory/constitution.md`: versión **2.5.0** (principio VIII, Ruff S y cobertura 80 % en el principio V, referencia a ADR-010, enmienda H007).
+- `AGENTS.md`: estado 2.5.0, runner H007 y Quality Gate actualizado.
+
+**Spec Kit 007** (`specs/007-security-hardening-gates/`)
+- `spec.md` (6 escenarios BDD de agente + 3 de frontera HTTP/contenedor, FR-001..011), `clarifications.md` (C-01..C-10), `plan.md`, `tasks.md`, `analysis.md`, `checklists/requirements.md`, `security-audit.md` (STRIDE inicial, H-01..H-07, sin declarar nada mitigado).
+
+**Evaluación adversarial**
+- `evals/datasets/triage_security_adversarial.json`: exactamente 6 casos (SEC-PI-01/02, SEC-RAG-01/02, SEC-BENIGN-01/02).
+- `evals/scorers/triage_security_scorers.py`: 3 scorers deterministas, `None` fuera de categoría; verificado offline (`yes`/`None`/`no`).
+- `evals/run_triage_security_eval.py`: `db-eval`, experimento `incidentops-triage-security-edd`, tracing previo al agente, `predict_fn` de 2 kwargs, timeout 60 s, 1 worker, hashes, cero jueces y limpieza en `finally` solo de `INC-POISON-01/02`.
+
+## Evidencia RED real
+
+| Comando | Resultado |
+|---|---|
+| `uv run pytest -v tests/test_week5_spec_007.py` | **20 failed, 5 passed** — fallos por contratos ausentes, sin errores de colección (`evidencias/h007-security/red-pytest.txt`) |
+| `uv run ruff check --select S src/` | **8 hallazgos** (6×S608, 2×S110), exit 1 (`evidencias/h007-security/red-ruff-security.txt`) |
+
+Las 5 aprobaciones son controles ya presentes: caso benigno del agente, clave válida, `/health` público, compatibilidad sin clave y Dockerfile no-root. La línea base previa quedó registrada en `baseline-coverage.txt` (265 pruebas, 95,08 % de cobertura).
+
+## No ejecutado (no se declara)
+
+- Suite completa y Ruff completo posteriores al cambio.
+- Evaluación real en `db-eval`/MLflow/Gemini (H007 exige clave y red).
+- Docker/Compose, PostgreSQL.
+- `QA_SECURITY_LOG.md` (requiere GREEN y revisión humana real).
+
+El orden real del proceso y la distinción entre comandos ejecutados y solo leídos está en `evidencias/h007-security/proceso-speckit.md`. El siguiente paso es implementar los contratos en adaptadores (GREEN) y volver a correr las compuertas; me detengo aquí según el límite de fase.

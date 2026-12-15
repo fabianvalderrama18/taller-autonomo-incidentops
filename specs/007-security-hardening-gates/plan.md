@@ -117,7 +117,7 @@ Reglas:
 
 ### `Dockerfile` y `.github/workflows/ci.yml`
 
-- Confirmar `USER incidentops` no-root.
+- Confirmar `USER appuser` no-root.
 - Añadir `uv run ruff check --select S src/` y la compuerta de cobertura.
 
 ## Riesgos y mitigaciones

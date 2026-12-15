@@ -1,3 +1,5 @@
+> Registro de la fase PLAN/RED. El cierre posterior y sus evidencias están en QA_SECURITY_LOG.md y evidencias/h007-security/auditoria-final.md.
+
 # Auditoría STRIDE inicial — H007 (pre-GREEN)
 
 **Fecha**: 2026-12-12  

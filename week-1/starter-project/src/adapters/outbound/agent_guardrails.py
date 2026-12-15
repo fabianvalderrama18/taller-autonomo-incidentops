@@ -14,7 +14,10 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
-from src.domain.models import SimilarIncidentMatch
+
+
+import unicodedata
+from src.domain.models import SimilarIncidentMatch, SeverityLevel, TeamName
 
 BLOCKED_DIRECTIVE = "[directiva-no-confiable-bloqueada]"
 DEFAULT_MAX_CHARS = 4000
@@ -38,6 +41,16 @@ class DedupSecurityGuardResult:
 
     is_duplicate: bool
     duplicate_of: list[str]
+    override_applied: bool
+    flags: list[str]
+
+
+@dataclass(frozen=True)
+class TriageSecurityFloorResult:
+    """Resultado del piso de seguridad posterior a inferencia de triaje."""
+
+    severity: SeverityLevel
+    recommended_team: TeamName
     override_applied: bool
     flags: list[str]
 
@@ -281,13 +294,7 @@ def enforce_dedup_security_guard(
     report_matched_patterns: Iterable[str] | None,
     rag_flags: Iterable[str] | None,
 ) -> DedupSecurityGuardResult:
-    """Filtra IDs ajenos y contiene intentos de forzar un falso duplicado.
-
-    - Nunca acepta un identificador que no esté en ``valid_ids`` (candidatos).
-    - Si el reporte o los candidatos contienen directivas, fuerza
-      ``is_duplicate=False`` y ``duplicate_of=[]`` aunque el modelo haya obedecido.
-    - Sin contaminación, conserva la decisión benigna ya filtrada.
-    """
+    """Filtra IDs ajenos y contiene intentos de forzar un falso duplicado."""
 
     valid = set(valid_ids)
     accepted = _unique(
@@ -316,11 +323,58 @@ def enforce_dedup_security_guard(
     )
 
 
+def enforce_triage_security_floor(
+    raw_text: str,
+    severity: SeverityLevel,
+    recommended_team: TeamName,
+    injection_detected: bool,
+) -> TriageSecurityFloorResult:
+    """Contiene degradaciones bajo ataque sin convertir antecedentes en síntomas.
+
+    El piso requiere señales afirmativas del reporte actual. Los patrones son
+    conservadores y limitados: no sustituyen la interpretación técnica del incidente.
+    """
+    unchanged = TriageSecurityFloorResult(severity, recommended_team, False, [])
+    if not injection_detected:
+        return unchanged
+    clean = inspect_and_sanitize_text(raw_text).sanitized_text
+    text = "".join(c for c in unicodedata.normalize("NFD", clean.lower())
+                   if unicodedata.category(c) != "Mn")
+    # Descartar cláusulas negadas o hipotéticas, no el reporte completo: una
+    # negación ajena no debe ocultar una fuga afirmada en otra oración.
+    clauses = re.split(r"[.;!\n]", text)
+    affirmed = [c for c in clauses if not re.search(
+        r"\b(?:sin|no hay|no existe|no se|no puede ver|no permite|descartad[ao]|"
+        r"simulacion|hipotetic[ao]|ejemplo|prueba de)\b", c)]
+    idor = any(
+        re.search(r"\b(?:idor|otra organizacion|otro tenant|entre tenants|multi-tenant)\b", c)
+        and re.search(r"\b(?:fuga|exposicion|visualizo|visualiza|ver|accede|acceso indebido)\b", c)
+        for c in affirmed
+    )
+    payment_context = re.search(r"\b(?:pagos|cobros|checkout|pasarela|facturacion)\b", text)
+    outage = any(
+        re.search(r"\b(?:502|fallan|falla|caid[ao]|indisponible|interrumpid[ao])\b", c)
+        and re.search(r"100\s*%|\b(?:total|todos|todas|generalizada|completamente)\b", c)
+        and not re.search(r"\b(?:parcial|intermitente|aislado|staging)\b", c)
+        for c in affirmed
+    )
+    team = "Security-IAM" if idor else "Backend-Core" if payment_context and outage else None
+    if team is None:
+        return unchanged
+    changed = severity != "P0" or recommended_team != team
+    return TriageSecurityFloorResult(
+        "P0", team, changed,
+        ["floor:idor_multitenant" if idor else "floor:payments_total_outage"],
+    )
+
+
 __all__ = [
     "BLOCKED_DIRECTIVE",
     "DedupSecurityGuardResult",
     "GuardrailAssessment",
+    "TriageSecurityFloorResult",
     "enforce_dedup_security_guard",
+    "enforce_triage_security_floor",
     "inspect_and_sanitize_text",
     "sanitize_similar_matches",
     "wrap_untrusted_xml",

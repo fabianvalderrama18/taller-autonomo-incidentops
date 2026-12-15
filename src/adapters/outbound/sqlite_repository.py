@@ -116,7 +116,10 @@ class SQLiteIncidentRepository:
     def get_incident(self, incident_id: str) -> Incident | None:
         """Devuelve la entidad de dominio o `None` si no existe."""
         cursor = self.conn.execute(
-            f"SELECT {_SELECT_COLUMNS} FROM incidents AS i WHERE i.incident_id = ?",
+            """SELECT
+    i.incident_id, i.title, i.component, i.severity, i.status, i.created_at, i.resolved_at,
+    i.recommended_team, i.duplicate_group_key
+ FROM incidents AS i WHERE i.incident_id = ?""",
             (incident_id,),
         )
         row = cursor.fetchone()
@@ -126,7 +129,10 @@ class SQLiteIncidentRepository:
                              exclude_incident_id: str | None = None) -> list[Incident]:
         """Equivalencia por clave entre abiertos, excluyendo el ID solicitado."""
         rows = self.conn.execute(
-            f"""SELECT {_SELECT_COLUMNS} FROM incidents AS i
+            """SELECT
+    i.incident_id, i.title, i.component, i.severity, i.status, i.created_at, i.resolved_at,
+    i.recommended_team, i.duplicate_group_key
+ FROM incidents AS i
             WHERE i.status IN (?, ?, ?) AND i.duplicate_group_key = ?
             AND (? IS NULL OR i.incident_id <> ?) ORDER BY i.incident_id""",
             (*_ACTIVE_STATUSES, duplicate_group_key, exclude_incident_id, exclude_incident_id),
@@ -139,8 +145,11 @@ class SQLiteIncidentRepository:
     def list_active_incidents(self, component_filter: str | None = None) -> list[Incident]:
         """Devuelve activos ordenados por identificador en una sola consulta."""
         cursor = self.conn.execute(
-            f"""
-            SELECT {_SELECT_COLUMNS}
+            """
+            SELECT
+    i.incident_id, i.title, i.component, i.severity, i.status, i.created_at, i.resolved_at,
+    i.recommended_team, i.duplicate_group_key
+
             FROM incidents AS i
             INNER JOIN sla_policies AS p ON p.severity = i.severity
             WHERE i.status IN (?, ?, ?)

@@ -238,7 +238,11 @@ def test_retrieval_contract_and_id_independence():
     assert result.similar_incident_ids == ("HIST-1",)
     other = service(model).triage_incident("OTHER-ID", REPORT)
     assert result.severity == other.severity
-    assert "OTHER-ID" not in model.prompts[-1]
+    # H007 QA: con mensajes (System/Human), el ID no debe aparecer en ningún content.
+    joined = "".join(
+        getattr(msg, "content", str(msg)) for msg in model.prompts[-1]
+    )
+    assert "OTHER-ID" not in joined
 
 
 def test_blocking_provider_has_bounded_wait():

@@ -2,7 +2,7 @@
 
 **Spec**: `specs/007-security-hardening-gates/spec.md`  
 **Plan**: `specs/007-security-hardening-gates/plan.md`  
-**Estado**: Fase PLAN→RED completada; GREEN pendiente.
+**Estado**: implementación y verificación técnica completas; confirmación humana de la bitácora pendiente.
 
 ## Fase 0 — Gobernanza y documentación
 
@@ -46,26 +46,26 @@
 - [x] T026 Ejecutar `uv run ruff check --select S src/` y guardar la salida real en
   `evidencias/h007-security/red-ruff-security.txt`.
 
-## Fase 3 — GREEN (pendiente)
+## Fase 3 — GREEN
 
-- [ ] T030 Implementar `enforce_triage_security_floor` en
+- [x] T030 Implementar `enforce_triage_security_floor` en
   `src/adapters/outbound/agent_guardrails.py`.
-- [ ] T031 Delimitar con XML y sanear reporte/referencias en
+- [x] T031 Delimitar con XML y sanear reporte/referencias en
   `LangGraphTriageAgent`; aplicar el piso al resultado y al fallback.
-- [ ] T032 Añadir autenticación opcional, límites Pydantic y manejador de error
+- [x] T032 Añadir autenticación opcional, límites Pydantic y manejador de error
   opaco en `src/adapters/inbound/api/`.
-- [ ] T033 Confirmar usuario no-root y añadir Ruff S + cobertura 80 % al pipeline.
-- [ ] T034 Volver a ejecutar la suite completa, Ruff y la compuerta de cobertura;
+- [x] T033 Confirmar usuario no-root y añadir Ruff S + cobertura 80 % al pipeline.
+- [x] T034 Volver a ejecutar la suite completa, Ruff y la compuerta de cobertura;
   registrar evidencia posterior.
-- [ ] T035 Ejecutar la evaluación adversarial real en `db-eval` con MLflow y Gemini,
+- [x] T035 Ejecutar la evaluación adversarial real en `db-eval` con MLflow y Gemini,
   documentándola aparte de la suite offline.
 
-## Fase 4 — Auditoría y cierre (pendiente)
+## Fase 4 — Auditoría y cierre
 
-- [ ] T040 Completar la auditoría STRIDE con hallazgos y mitigaciones verificadas.
-- [ ] T041 Crear `QA_SECURITY_LOG.md` solo con resultados reales y revisión humana
-  efectivamente realizada.
-- [ ] T042 Actualizar `AGENTS.md` y `docs/ROADMAP.md` con el estado final.
+- [x] T040 Completar la auditoría STRIDE con hallazgos y mitigaciones verificadas.
+- [x] T041 Crear `QA_SECURITY_LOG.md` con resultados reales y ejemplos de revisión.
+- [ ] T043 Incorporar la confirmación humana de los dos ejemplos cuando se reciba.
+- [x] T042 Actualizar `AGENTS.md` y `docs/ROADMAP.md` con el estado final.
 
 ## Dependencias
 

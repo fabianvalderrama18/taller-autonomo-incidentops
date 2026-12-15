@@ -145,12 +145,12 @@ def test_search_similar_aplica_coseno_filtros_y_limite(conexion):
     parametros = next(
         parametros for sql, parametros in conexion.sentencias if sql.strip().startswith("SELECT")
     )
-    assert isinstance(parametros[0], Vector)
+    assert parametros[0] == 300
     assert isinstance(parametros[1], Vector)
-    assert parametros[2] == 0.6
-    assert parametros[3] == "INC-1"
-    assert isinstance(parametros[4], Vector)
-    assert parametros[5] == 3
+    assert isinstance(parametros[2], Vector)
+    assert parametros[3:7] == (0.6, True, "INC-1", "INC-1")
+    assert isinstance(parametros[7], Vector)
+    assert parametros[8] == 3
 
 
 def test_search_similar_puede_incluir_incidentes_resueltos(conexion):
@@ -162,7 +162,11 @@ def test_search_similar_puede_incluir_incidentes_resueltos(conexion):
     sql = next(
         sql for sql, _ in conexion.sentencias if sql.strip().startswith("SELECT")
     )
-    assert "status IN" not in sql
+    assert "NOT %s OR status IN" in sql
+    parametros = next(params for query, params in conexion.sentencias
+                      if query.strip().startswith("SELECT"))
+    assert parametros[4] is False
+    assert parametros[5:7] == (None, None)
 
 
 def test_embeddings_por_defecto_usa_las_variables_gemini(monkeypatch):

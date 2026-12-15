@@ -1,0 +1,110 @@
+S608 Possible SQL injection vector through string-based query construction
+   --> src/adapters/outbound/pgvector_semantic_store.py:121:15
+    |
+119 |               parametros.append(exclude_incident_id)
+120 |
+121 |           sql = f"""SELECT incident_id, title, component, status,
+    |  _______________^
+122 | |                         LEFT(raw_text, {SNIPPET_LENGTH}) AS snippet,
+123 | |                         1 - (embedding <=> %s::vector) AS similarity_score
+124 | |                  FROM incident_embeddings
+125 | |                  WHERE {' AND '.join(conditions)}
+126 | |                  ORDER BY embedding <=> %s::vector
+127 | |                  LIMIT %s"""
+    | |____________________________^
+128 |           parametros.extend([vector, limit])
+    |
+
+S608 Possible SQL injection vector through string-based query construction
+  --> src/adapters/outbound/postgres_repository.py:58:17
+   |
+56 |               self._schema(conn)
+57 |               conn.execute(
+58 | /                 f"""INSERT INTO incidents ({_COLUMNS})
+59 | |                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+60 | |                 ON CONFLICT (incident_id) DO UPDATE SET title=excluded.title,
+61 | |                 component=excluded.component, severity=excluded.severity, status=excluded.status,
+62 | |                 created_at=excluded.created_at, resolved_at=excluded.resolved_at,
+63 | |                 recommended_team=excluded.recommended_team, duplicate_group_key=excluded.duplicate_group_key""",
+   | |_______________________________________________________________________________________________________________^
+64 |                   tuple(values[column] for column in _COLUMNS.split(", ")),
+65 |               )
+   |
+
+S608 Possible SQL injection vector through string-based query construction
+  --> src/adapters/outbound/postgres_repository.py:71:17
+   |
+69 |             self._schema(conn)
+70 |             rows = conn.execute(
+71 |                 f"SELECT {_COLUMNS} FROM incidents WHERE {condition} ORDER BY incident_id",
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+72 |                 parameters,
+73 |             ).fetchall()
+   |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> src/adapters/outbound/sqlite_repository.py:119:13
+    |
+117 |         """Devuelve la entidad de dominio o `None` si no existe."""
+118 |         cursor = self.conn.execute(
+119 |             f"SELECT {_SELECT_COLUMNS} FROM incidents AS i WHERE i.incident_id = ?",
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+120 |             (incident_id,),
+121 |         )
+    |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> src/adapters/outbound/sqlite_repository.py:129:13
+    |
+127 |           """Equivalencia por clave entre abiertos, excluyendo el ID solicitado."""
+128 |           rows = self.conn.execute(
+129 | /             f"""SELECT {_SELECT_COLUMNS} FROM incidents AS i
+130 | |             WHERE i.status IN (?, ?, ?) AND i.duplicate_group_key = ?
+131 | |             AND (? IS NULL OR i.incident_id <> ?) ORDER BY i.incident_id""",
+    | |___________________________________________________________________________^
+132 |               (*_ACTIVE_STATUSES, duplicate_group_key, exclude_incident_id, exclude_incident_id),
+133 |           ).fetchall()
+    |
+
+S608 Possible SQL injection vector through string-based query construction
+   --> src/adapters/outbound/sqlite_repository.py:142:13
+    |
+140 |           """Devuelve activos ordenados por identificador en una sola consulta."""
+141 |           cursor = self.conn.execute(
+142 | /             f"""
+143 | |             SELECT {_SELECT_COLUMNS}
+144 | |             FROM incidents AS i
+145 | |             INNER JOIN sla_policies AS p ON p.severity = i.severity
+146 | |             WHERE i.status IN (?, ?, ?)
+147 | |               AND (? IS NULL OR i.component = ?)
+148 | |             ORDER BY i.incident_id
+149 | |             """,
+    | |_______________^
+150 |               (*_ACTIVE_STATUSES, component_filter, component_filter),
+151 |           )
+    |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> src/application/services.py:86:9
+   |
+84 |               if valid_triage(result, incident_id):
+85 |                   return result
+86 | /         except Exception:
+87 | |             pass
+   | |________________^
+88 |           return RuleBasedTriageClassifier().classify(incident_id, raw_text)
+   |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+  --> src/context_audit.py:39:9
+   |
+37 |               enc = tiktoken.get_encoding(encoding_name)
+38 |               return len(enc.encode(text)), f"tiktoken ({encoding_name})"
+39 | /         except Exception:
+40 | |             pass
+   | |________________^
+41 |
+42 |       # Respaldo BPE local en caso de ejecutar fuera del entorno virtual de `uv`
+   |
+
+Found 8 errors.

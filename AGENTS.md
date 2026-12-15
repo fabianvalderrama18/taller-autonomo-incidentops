@@ -65,3 +65,10 @@
 - Evaluación repetible: uv run --env-file /ruta/.env python -m evals.run_dedup_security_eval --run-name nombre. Usa solo db-eval, seis casos y cero jueces LLM; comparación en evidencias/week5-security/resultado.md.
 - Evaluación adversarial H007 (pendiente de corrida real): uv run --env-file /ruta/.env python -m evals.run_triage_security_eval --run-name nombre. Usa solo db-eval, seis casos, dos poisons limpiados en finally y cero jueces.
 - Quality Gate: uv run ruff check src/ evals/ tests/; uv run ruff check --select S src/; uv run pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80; docker compose --profile eval config -q. CI en .github/workflows/ci.yml, sin claves ni servicios externos durante pruebas.
+
+## Cierre técnico H007 — 2026-12-15
+- ADR-010 corresponde al ADR-007 del enunciado; el alias de entrega no sustituye el ADR-007 de H005. Constitución 2.5.0.
+- El piso de triaje requiere contaminación y síntomas afirmativos del reporte actual; aplica también en respaldo. El contrato del proveedor enumera componentes válidos. Las trazas propagan contextvars a los hilos acotados.
+- API: INCIDENTOPS_API_KEY opcional, X-API-Key en rutas de incidentes, health público; límites 64/200/4000. ValueError interno ya no se expone como 422; solo validación de entrada y dominio se traduce explícitamente.
+- SQL estático parametrizado; Docker appuser UID10001. Ruff S y cobertura mínima80 en CI. Dominio sin cambios; aplicación conserva política y traduce errores de validación conocidos.
+- Evidencias: evidencias/h007-security/ y QA_SECURITY_LOG.md. Conservar también corridas GREEN intermedias; no ocultar errores de contrato ni indisponibilidad del proveedor.

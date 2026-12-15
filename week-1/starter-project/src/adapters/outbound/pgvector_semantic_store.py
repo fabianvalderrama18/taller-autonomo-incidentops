@@ -13,7 +13,6 @@ from src.domain.models import IncidentStatus, SimilarIncidentMatch
 
 EMBEDDING_DIMENSION = 768
 SNIPPET_LENGTH = 300
-OPEN_STATUSES = "('OPEN','IN_PROGRESS','ESCALATION_REQUIRED')"
 
 
 class EmbeddingsProvider(Protocol):
@@ -110,22 +109,17 @@ class PgVectorIncidentSemanticStore:
             raise ValueError("min_similarity debe estar entre -1 y 1")
 
         vector = self._embed(query_text)
-        conditions = ["1 - (embedding <=> %s::vector) >= %s"]
-        parametros: list[Any] = [vector, vector, min_similarity]
-        if only_open:
-            conditions.append(f"status IN {OPEN_STATUSES}")
-        if exclude_incident_id is not None:
-            conditions.append("incident_id <> %s")
-            parametros.append(exclude_incident_id)
-
-        sql = f"""SELECT incident_id, title, component, status,
-                        LEFT(raw_text, {SNIPPET_LENGTH}) AS snippet,
+        sql = """SELECT incident_id, title, component, status,
+                        LEFT(raw_text, %s) AS snippet,
                         1 - (embedding <=> %s::vector) AS similarity_score
                  FROM incident_embeddings
-                 WHERE {' AND '.join(conditions)}
+                 WHERE 1 - (embedding <=> %s::vector) >= %s
+                   AND (NOT %s OR status IN ('OPEN','IN_PROGRESS','ESCALATION_REQUIRED'))
+                   AND (%s::text IS NULL OR incident_id <> %s)
                  ORDER BY embedding <=> %s::vector
                  LIMIT %s"""
-        parametros.extend([vector, limit])
+        parametros = (SNIPPET_LENGTH, vector, vector, min_similarity, only_open,
+                      exclude_incident_id, exclude_incident_id, vector, limit)
 
         with self._connect() as conn:
             self._ensure_schema(conn)

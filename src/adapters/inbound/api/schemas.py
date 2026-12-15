@@ -8,8 +8,8 @@ from src.domain.models import IncidentStatus, SeverityLevel
 
 
 class TriageRequest(BaseModel):
-    incident_id: str
-    raw_text: str
+    incident_id: str = Field(max_length=64)
+    raw_text: str = Field(max_length=4000)
 
 
 class TriageResponse(BaseModel):
@@ -47,9 +47,9 @@ class ActiveIncidentsSummaryResponse(BaseModel):
 
 
 class CreateIncidentRequest(BaseModel):
-    title: str
-    raw_text: str
-    incident_id: str | None = None
+    title: str = Field(max_length=200)
+    raw_text: str = Field(max_length=4000)
+    incident_id: str | None = Field(default=None, max_length=64)
     created_at: str | None = None
     status: str = "OPEN"
 

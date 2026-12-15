@@ -3,8 +3,10 @@
 from contextlib import asynccontextmanager, contextmanager
 from threading import RLock
 import os
+import hmac
+from typing import Annotated
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends, Header, HTTPException, Path
 from fastapi.responses import JSONResponse
 
 from src.adapters.inbound.api.schemas import (
@@ -28,6 +30,23 @@ from src.application.services import (
     IncidentNotFoundError,
     IncidentAlreadyExistsError,
 )
+
+
+def _verify_optional_api_key(x_api_key: str | None = Header(default=None)) -> None:
+    """Exige clave solo cuando el despliegue la configura, sin exponer su valor."""
+    expected = os.getenv("INCIDENTOPS_API_KEY", "")
+    if expected and (x_api_key is None or not hmac.compare_digest(
+        x_api_key.encode("utf-8"), expected.encode("utf-8")
+    )):
+        raise HTTPException(status_code=401, detail="Clave de API ausente o inválida.")
+
+
+def _parse_input(parser, value):
+    """Solo los errores del parser de entrada se traducen a validación 422."""
+    try:
+        return parser(value)
+    except ValueError:
+        raise ValidationError("Fecha inválida: compruebe el formato y la zona horaria.") from None
 
 
 def create_app() -> FastAPI:
@@ -68,10 +87,14 @@ def create_app() -> FastAPI:
     app.add_exception_handler(IncidentNotFoundError, not_found)
     app.add_exception_handler(IncidentAlreadyExistsError, conflict)
     app.add_exception_handler(ValidationError, input_error_handler)
-    app.add_exception_handler(ValueError, input_error_handler)
+    @app.exception_handler(Exception)
+    async def unexpected_error(_request: Request, _exc: Exception):
+        return JSONResponse(status_code=500, content={
+            "detail": "Error interno inesperado al procesar la solicitud."
+        })
 
     @app.post(
-        "/api/v1/incidents/triage", response_model=TriageResponse, status_code=200
+        "/api/v1/incidents/triage", dependencies=[Depends(_verify_optional_api_key)], response_model=TriageResponse, status_code=200
     )
     def triage(payload: TriageRequest) -> TriageResponse:
         result = create_triage_service().triage_incident(payload.incident_id, payload.raw_text)
@@ -79,19 +102,20 @@ def create_app() -> FastAPI:
 
     @app.get(
         "/api/v1/incidents/summary",
+        dependencies=[Depends(_verify_optional_api_key)],
         response_model=ActiveIncidentsSummaryResponse,
         status_code=200,
     )
     def summary(
         component: str | None = None, reference_time: str | None = None
     ) -> ActiveIncidentsSummaryResponse:
-        instant = parse_reference_time(reference_time)
+        instant = _parse_input(parse_reference_time, reference_time)
         with service_scope() as service:
             result = service.get_active_incidents_summary(component, instant)
         return ActiveIncidentsSummaryResponse.model_validate(result)
 
     @app.post(
-        "/api/v1/incidents", response_model=IncidentCreatedResponse, status_code=201
+        "/api/v1/incidents", dependencies=[Depends(_verify_optional_api_key)], response_model=IncidentCreatedResponse, status_code=201
     )
     def create(payload: CreateIncidentRequest):
         with service_scope() as service:
@@ -99,17 +123,17 @@ def create_app() -> FastAPI:
                 payload.title,
                 payload.raw_text,
                 payload.incident_id,
-                parse_lifecycle_time(payload.created_at),
+                _parse_input(parse_lifecycle_time, payload.created_at),
                 payload.status,
             )
 
     @app.get(
-        "/api/v1/incidents/{incident_id}/sla", response_model=SLAEvaluationResponse
+        "/api/v1/incidents/{incident_id}/sla", dependencies=[Depends(_verify_optional_api_key)], response_model=SLAEvaluationResponse
     )
-    def sla(incident_id: str, reference_time: str | None = None):
+    def sla(incident_id: Annotated[str, Path(max_length=64)], reference_time: str | None = None):
         with service_scope() as service:
             return service.evaluate_incident_sla(
-                incident_id, parse_lifecycle_time(reference_time)
+                incident_id, _parse_input(parse_lifecycle_time, reference_time)
             )
 
     @app.get("/health", response_model=HealthResponse)

@@ -55,7 +55,7 @@ class PostgresIncidentRepository:
         with self._connect() as conn:
             self._schema(conn)
             conn.execute(
-                f"""INSERT INTO incidents ({_COLUMNS})
+                """INSERT INTO incidents (incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key)
                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT (incident_id) DO UPDATE SET title=excluded.title,
                 component=excluded.component, severity=excluded.severity, status=excluded.status,
@@ -64,38 +64,39 @@ class PostgresIncidentRepository:
                 tuple(values[column] for column in _COLUMNS.split(", ")),
             )
 
-    def _read(self, condition: str, parameters: tuple) -> list[Incident]:
+    def _read(self, query: str, parameters: tuple) -> list[Incident]:
         with self._connect() as conn:
             self._schema(conn)
-            rows = conn.execute(
-                f"SELECT {_COLUMNS} FROM incidents WHERE {condition} ORDER BY incident_id",
-                parameters,
-            ).fetchall()
+            rows = conn.execute(query, parameters).fetchall()
         return [self._entity(row) for row in rows]
 
     def get_incident(self, incident_id: str) -> Incident | None:
-        rows = self._read("incident_id = %s", (incident_id,))
+        rows = self._read(
+            "SELECT incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key FROM incidents WHERE incident_id = %s ORDER BY incident_id",
+            (incident_id,),
+        )
         return rows[0] if rows else None
 
     def find_open_duplicates(
         self, duplicate_group_key: str, exclude_incident_id: str | None = None
     ) -> list[Incident]:
-        condition = "status IN ('OPEN','IN_PROGRESS','ESCALATION_REQUIRED') AND duplicate_group_key = %s"
-        params = (duplicate_group_key,)
-        if exclude_incident_id is not None:
-            condition += " AND incident_id <> %s"
-            params += (exclude_incident_id,)
-        return self._read(condition, params)
+        return self._read(
+            """SELECT incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key FROM incidents
+               WHERE status IN ('OPEN','IN_PROGRESS','ESCALATION_REQUIRED')
+               AND duplicate_group_key = %s
+               AND (%s::text IS NULL OR incident_id <> %s) ORDER BY incident_id""",
+            (duplicate_group_key, exclude_incident_id, exclude_incident_id),
+        )
 
     def list_active_incidents(
         self, component_filter: str | None = None
     ) -> list[Incident]:
-        condition = "status IN ('OPEN','IN_PROGRESS','ESCALATION_REQUIRED')"
-        params = ()
-        if component_filter is not None:
-            condition += " AND component = %s"
-            params = (component_filter,)
-        return self._read(condition, params)
+        return self._read(
+            """SELECT incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key FROM incidents
+               WHERE status IN ('OPEN','IN_PROGRESS','ESCALATION_REQUIRED')
+               AND (%s::text IS NULL OR component = %s) ORDER BY incident_id""",
+            (component_filter, component_filter),
+        )
 
     def check_health(self) -> bool:
         try:

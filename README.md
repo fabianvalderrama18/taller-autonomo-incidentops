@@ -125,3 +125,32 @@ La última orden requiere Gemini y los servicios aislados del perfil eval. No us
 juez LLM. Las pruebas de CI son offline y no requieren claves. El flujo de
 [GitHub Actions](https://github.com/fabianvalderrama18/taller-autonomo-incidentops/actions/workflows/ci.yml)
 verifica main, ramas entregable-* y pull requests hacia main.
+
+## Taller autónomo — Semana 5: seguridad del triaje y HTTP (H007)
+
+La [bitácora de calidad y seguridad](QA_SECURITY_LOG.md) consolida V1–V4,
+la comparación real de seis casos de triaje y las pruebas negativas.
+La [Feature 007](specs/007-security-hardening-gates/spec.md) deriva de
+[ADR-010](docs/adr/010-estrategia-seguridad-y-guardrails-en-adaptadores.md);
+la numeración conserva el ADR-007 previo de H005.
+
+La API exige la cabecera `X-API-Key` en las rutas de incidentes cuando
+`INCIDENTOPS_API_KEY` está configurada; vacía conserva el acceso abierto para
+compatibilidad. `GET /health` permanece público. Los límites de entrada son
+64 caracteres para identificadores, 200 para títulos y 4000 para reportes.
+El contenedor usa `appuser` sin privilegios.
+
+```bash
+uv run ruff check src/ evals/ tests/
+uv run ruff check --select S src/
+uv run pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80
+docker compose --profile eval config -q
+uv run --env-file .env python -m evals.run_triage_security_eval --run-name triage_hardened_after
+```
+
+La evaluación usa Gemini real, MLflow local (5001 en esta instalación) y
+PostgreSQL dedicado a evaluación. Reinicializa el corpus canónico de db-eval,
+añade dos antecedentes envenenados y los retira al finalizar; nunca se dirige a la
+base operativa. Los tres evaluadores son deterministas, sin juez LLM.
+Las trazas se activan únicamente para la evaluación; pueden contener el texto de
+los reportes y se mantienen en el entorno local.

@@ -168,3 +168,7 @@ La fase PLAN → RED está completa. `src/` no se modificó. La siguiente fase d
 implementar los contratos en adaptadores, contenedor y pipeline, y solo entonces
 volver a ejecutar la suite y registrar evidencia GREEN. No se declara que H007 esté
 implementado, verificado en runtime ni evaluado con Gemini real.
+
+## Continuación y cierre técnico — 2026-12-15
+
+Tras la fase inicial se registraron los commits de gobernanza y RED antes del código. Se inició OpenCode Plan/Build con las instrucciones de speckit.implement; la revisión detuvo un borrador incorrecto (uso de EXPECTED e imports inexistentes). La implementación se completó y revisó en el mismo checkout, sin dar por válidas las propuestas automáticas. La auditoría final, la suite, las corridas reales y el runtime se registran por separado. La revisión humana no se atribuye hasta recibir su confirmación.

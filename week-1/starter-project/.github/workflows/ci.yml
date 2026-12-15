@@ -36,6 +36,8 @@ jobs:
         run: uv sync --frozen
       - name: Revisar estilo y fronteras
         run: uv run --frozen ruff check src/ evals/ tests/
+      - name: Analizar seguridad
+        run: uv run --frozen ruff check --select S src/
       - name: Pruebas offline y cobertura mínima
         run: uv run --frozen pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80
       - name: Validar Compose

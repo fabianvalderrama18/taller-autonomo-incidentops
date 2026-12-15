@@ -1,6 +1,6 @@
 <!--
 SYNC IMPACT REPORT
-Version change: 1.0.0 → 1.1.0 → 1.2.0 → 2.0.0 → 2.1.0 → 2.1.1 → 2.2.0 → 2.3.0
+Version change: 1.0.0 → 1.1.0 → 1.2.0 → 2.0.0 → 2.1.0 → 2.1.1 → 2.2.0 → 2.3.0 → 2.4.0 → 2.5.0
 Modified principles:
   - "Núcleo determinista único": ampliado con reglas verificables de triaje y SLA.
   - "Arquitectura Hexagonal": renombrado a "Arquitectura Hexagonal estricta"; se
@@ -16,18 +16,24 @@ Modified principles:
   - v2.3.0: se añade el principio VII; "Fronteras y decisiones registradas" incorpora
     ADR-008; el principio V separa la suite offline de las corridas de evaluación con
     modelo; Governance exige revisar `evals/` sin tocar el runtime operativo.
+  - v2.5.0: se añade el principio VIII «Seguridad en adaptadores y mínimo privilegio»;
+    el principio V incorpora el análisis estático `ruff check --select S` y la compuerta
+    de cobertura del 80 % sobre dominio y aplicación; "Fronteras y decisiones
+    registradas" incorpora ADR-010; Governance exige ambas compuertas para cerrar H007.
 Added sections:
   - III. Paridad de adaptadores primarios
   - IV. Gobernanza tecnológica y dependencias
   - V. Verificación obligatoria
   - VI. Clasificación asistida con respaldo determinista
   - VII. Evaluación fuera del núcleo
+  - VIII. Seguridad en adaptadores y mínimo privilegio
   - Fronteras y decisiones registradas
   - Flujo de trabajo y calidad
   - Enmienda H003/H004 (ADR-005 y ADR-006)
   - Enmienda H005 (ADR-007)
   - Revisión de cierre H005
   - Enmienda H006 (ADR-008)
+  - Enmienda H007 (ADR-010)
 Removed sections: ninguna
 Follow-up TODOs: ninguno
 Nota: el scaffold previo de Spec Kit contenía solo marcadores de plantilla, sin
@@ -103,7 +109,12 @@ y el cliente conversacional NO DEBE presentarse como sustituto de esa prueba. La
 pruebas automatizadas de `evals/` siguen la misma regla offline: usan dobles y no
 requieren Gemini, PostgreSQL, Docker ni servidor MLflow. Una corrida de evaluación
 que invoque un modelo NO es offline y DEBE documentarse aparte, sin mezclarse con la
-suite determinista.
+suite determinista. Desde H007, el análisis estático de seguridad se ejecuta con
+`uv run ruff check --select S src/` y sus hallazgos DEBEN resolverse o justificarse en
+el ADR correspondiente, nunca silenciarse con `noqa`. La compuerta de calidad exige
+además `uv run pytest -v --cov=src/domain --cov=src/application
+--cov-report=term-missing --cov-fail-under=80`; NO se permite excluir ramas para
+inflar el resultado.
 
 ### VI. Clasificación asistida con respaldo determinista
 
@@ -139,6 +150,26 @@ operativos. Las diferencias de claves o etiquetas entre runtime y evaluación se
 resuelven exclusivamente dentro de `evals/`. Un resultado inesperado se analiza como
 señal y no se corrige ajustando el conjunto dorado a la corrida.
 
+### VIII. Seguridad en adaptadores y mínimo privilegio
+
+Toda política de seguridad sobre contenido externo DEBE vivir en los adaptadores que
+interpretan ese contenido, nunca en `src/domain/` ni en `src/application/`. El texto
+de un reporte y los incidentes recuperados son datos no confiables: DEBEN inspeccionarse,
+sanearse y delimitarse con etiquetas XML (`<untrusted_incident_report>`,
+`<untrusted_similar_incident>`) antes de llegar a un modelo. Después de cualquier
+inferencia, un guardrail determinista DEBE restaurar los invariantes críticos de
+triaje cuando una directiva intentó degradarlos y NO DEBE alterar reportes benignos.
+
+La frontera HTTP DEBE aplicar mínimo privilegio: autenticación opcional por clave,
+límites estrictos de longitud de entrada, respuestas de error opacas sin secretos ni
+detalles internos, y una ruta de salud pública. El contenedor DEBE ejecutarse sin
+privilegios. Las rutas, credenciales y datos de negocio se comparten entre canales;
+las advertencias de confianza son metadato de protocolo y no cambian el resultado de
+negocio. Los patrones, etiquetas y límites son una defensa limitada, no una garantía
+de inmunidad, por lo que deben acompañarse de casos benignos de no-regresión y de
+pruebas negativas. Ningún control de seguridad puede depender de que un modelo
+obedezca el prompt.
+
 ## Fronteras y decisiones registradas
 
  Las decisiones estructurales se registran con la plantilla MADR en `docs/adr/`.
@@ -151,7 +182,10 @@ registra la clasificación asistida con fallback y reemplaza parcialmente la res
 inferencia de ADR-003 y del Artículo I de la constitución histórica. ADR-008 registra la
 plataforma autohospedada de evaluación con MLflow, confinada a `evals/` y al perfil
 `eval`; la decisión solicitada como ADR-006 corresponde a ADR-008 porque los números
-006 y 007 ya están ocupados por persistencia PostgreSQL y agente de triaje. La precedencia
+006 y 007 ya están ocupados por persistencia PostgreSQL y agente de triaje. ADR-010
+registra la estrategia de seguridad y guardrails en adaptadores; la decisión solicitada
+como ADR-007 corresponde a ADR-010 porque el 007 pertenece al agente de triaje LangGraph
+y el 009 a la observabilidad opt-in. La precedencia
 ante conflicto es Constitución > ADR > especificación > `AGENTS.md`.
 
 ## Flujo de trabajo y calidad
@@ -174,7 +208,7 @@ DEBE además comprobar `uv run ruff check src/ evals/` y ejecutar la suite offli
 evaluación; una corrida con juez o con modelo se documenta por separado y no sustituye
 esa suite. La complejidad adicional DEBE justificarse mediante ADR.
 
-**Version**: 2.4.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-12
+**Version**: 2.5.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-12-12
 
 ## Enmienda H003/H004 (ADR-005 y ADR-006)
 
@@ -275,3 +309,39 @@ cronología de la práctica guiada previa.
 ## Enmienda Semana 5 — 2026-12-12 (v2.4.0)
 
 ADR-009 autoriza observabilidad MLflow exclusivamente en outbound, desactivada por defecto y sin afectar el servicio ante fallos. No cambia la ubicación de evaluaciones, graders o jueces, ni la prohibición en dominio, aplicación e inbound. Los controles de instrucciones no confiables pertenecen a los adaptadores que interpretan esas entradas. MCP puede añadir advertencias de confianza y rechazar escrituras mediante un modo de solo lectura; la igualdad entre canales se conserva para los datos de negocio, excluyendo ese metadato de seguridad del protocolo. Las pruebas de seguridad incluyen controles benignos y evidencia anterior/posterior; los evaluadores deterministas de seguridad no requieren juez LLM. El Quality Gate exige Ruff, pruebas offline y cobertura mínima del 80 % sobre dominio y aplicación, sin excluir ramas para inflar resultados.
+
+## Enmienda H007 — 2026-12-12 (v2.5.0)
+
+El registro canónico es ADR-010 «Estrategia de seguridad y guardrails en adaptadores»,
+aceptado el 2026-12-12. La decisión solicitada en el enunciado como ADR-007 se identifica
+con ADR-010 porque el 007 pertenece al agente de triaje LangGraph (H005), el 008 a la
+plataforma de evaluación MLflow (H006) y el 009 a la observabilidad opt-in. Esta enmienda
+no reemplaza, reescribe ni reutiliza ninguno de esos registros. No se crea un ADR nuevo de
+MLflow ni de CI/CD: MLflow ya está decidido en ADR-008 y ADR-009, y la configuración
+operativa de contenedores y pipeline se documenta en `specs/007-security-hardening-gates/`.
+
+- Frontera: los guardrails deterministas, el saneamiento, las etiquetas XML y el piso de
+  seguridad de triaje viven en `src/adapters/outbound/`. El dominio permanece puro y la
+  aplicación sigue validando contra las reglas. `src/domain/` y `src/application/` NO
+  importan SDK de inferencia, MLflow, XML de prompts ni dependencias de adaptadores.
+- Defensa en profundidad: el agente delimita el reporte y las referencias recuperadas; un
+  guardrail posterior restaura P0/Security-IAM ante señales de fuga multi-tenant o IDOR y
+  P0/Backend-Core ante caída total de pagos cuando una directiva intentó degradarlas. Un
+  reporte benigno conserva su severidad, equipo y contenido. La búsqueda de contexto sigue
+  limitada a tres antecedentes con similitud mínima 0.45 y un fallo de recuperación no
+  aborta la clasificación.
+- Frontera HTTP: autenticación opcional por clave, con todas las rutas de negocio
+  protegidas únicamente cuando la clave está configurada; sin clave se conserva la
+  compatibilidad abierta. Las entradas HTTP tienen límites estrictos en su adaptador; CLI y MCP
+  conservan los contratos de negocio compartidos. Los errores no controlados devuelven un mensaje genérico sin secretos, trazas ni
+  detalles internos. `/health` permanece público.
+- Mínimo privilegio: el contenedor se ejecuta con un usuario no-root. El pipeline
+  incorpora `uv run ruff check --select S src/` y la compuerta de cobertura del 80 % sobre
+  dominio y aplicación.
+- Evidencia: la suite de seguridad es offline, usa dobles de modelo y memoria, e incluye
+  casos benignos de no-regresión. La evaluación adversarial usa exclusivamente `db-eval`,
+  no requiere juez LLM y se documenta por separado de la suite determinista.
+- Limitación declarada: los patrones y delimitadores son una defensa determinista
+  limitada, no inmunidad universal. Esta enmienda no registra resultados de una corrida
+  real, revisión humana ni métricas de producción; esos registros se añadirán aparte si
+  llegan a ejecutarse.

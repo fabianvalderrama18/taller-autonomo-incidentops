@@ -1,0 +1,46 @@
+Mutación: SLA devuelve 500 pese a clave válida; copia temporal, fuente intacta.
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_rutas_negocio_con_clave_valida_no_responden_401 _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10fd6fe10>
+
+    def test_rutas_negocio_con_clave_valida_no_responden_401(monkeypatch):
+        """Given una clave configurada, When X-API-Key es correcta, Then la ruta
+        ejecuta el caso de uso (200, 201 o 404 de negocio, nunca 401).
+        """
+    
+        api_key = "clave-de-prueba-2026"
+        client = _client(monkeypatch, api_key)
+    
+        triage = client.post(
+            "/api/v1/incidents/triage",
+            headers={"X-API-Key": api_key},
+            json={"incident_id": "INC-AUTH-02", "raw_text": "Fallo de prueba"},
+        )
+        summary = client.get(
+            "/api/v1/incidents/summary", headers={"X-API-Key": api_key}
+        )
+        created = client.post(
+            "/api/v1/incidents",
+            headers={"X-API-Key": api_key},
+            json={"title": "Incidente de prueba", "raw_text": "Fallo de prueba"},
+        )
+        sla = client.get(
+            "/api/v1/incidents/INC-AUTH-02/sla", headers={"X-API-Key": api_key}
+        )
+    
+        assert triage.status_code == 200
+        assert summary.status_code == 200
+        assert created.status_code == 201
+>       assert sla.status_code == 404
+E       assert 500 == 404
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_week5_spec_007.py:382: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_week5_spec_007.py::test_rutas_negocio_con_clave_valida_no_responden_401
+1 failed in 0.06s
+
+Código de salida: 1
+La aserción corregida detecta el fallo; la anterior !=401 lo habría aceptado.

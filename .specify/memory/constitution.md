@@ -332,8 +332,8 @@ operativa de contenedores y pipeline se documenta en `specs/007-security-hardeni
   aborta la clasificación.
 - Frontera HTTP: autenticación opcional por clave, con todas las rutas de negocio
   protegidas únicamente cuando la clave está configurada; sin clave se conserva la
-  compatibilidad abierta. Las entradas tienen límites estrictos y simétricos en REST, CLI
-  y MCP. Los errores no controlados devuelven un mensaje genérico sin secretos, trazas ni
+  compatibilidad abierta. Las entradas HTTP tienen límites estrictos en su adaptador; CLI y MCP
+  conservan los contratos de negocio compartidos. Los errores no controlados devuelven un mensaje genérico sin secretos, trazas ni
   detalles internos. `/health` permanece público.
 - Mínimo privilegio: el contenedor se ejecuta con un usuario no-root. El pipeline
   incorpora `uv run ruff check --select S src/` y la compuerta de cobertura del 80 % sobre

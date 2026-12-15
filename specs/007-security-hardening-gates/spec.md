@@ -3,7 +3,7 @@
 **Directorio de funcionalidad**: `specs/007-security-hardening-gates`  
 **Rama**: `codex/h007-security`  
 **Creada**: 2026-12-12  
-**Estado**: PLAN→RED ejecutado; GREEN pendiente  
+**Estado**: implementación y pruebas offline completas; corridas reales y límites registrados en QA_SECURITY_LOG.md  
 **Entrada**: Cerrar los vectores V1 (inyección directa y envenenamiento de contexto RAG en el agente de triaje) y V4 (autenticación opcional, límites de entrada, errores opacos, contenedor no-root y análisis estático de seguridad) sin mover reglas de negocio al dominio ni alterar los contratos de triaje, SLA o duplicados.
 
 ## Contexto y alcance

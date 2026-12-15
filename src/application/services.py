@@ -84,7 +84,7 @@ class IncidentService:
             if valid_triage(result, incident_id):
                 return result
         except Exception:
-            pass
+            return RuleBasedTriageClassifier().classify(incident_id, raw_text)
         return RuleBasedTriageClassifier().classify(incident_id, raw_text)
 
     def get_active_incidents_summary(
@@ -107,7 +107,11 @@ class IncidentService:
         details: list[ActiveIncidentDetail] = []
         breached_count = 0
         for incident in incidents:
-            evaluation = evaluate_sla_status(incident, instant)
+            try:
+                evaluation = evaluate_sla_status(incident, instant)
+            except ValueError as exc:
+                # Solo validación del dominio puro, nunca errores del repositorio.
+                raise ValidationError(str(exc)) from exc
             if evaluation.is_breached:
                 breached_count += 1
             details.append(

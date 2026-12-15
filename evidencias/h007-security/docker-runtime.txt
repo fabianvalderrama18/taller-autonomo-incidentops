@@ -1,0 +1,6 @@
+health público: 200 {"status":"ok","database":"connected"}
+Usuario runtime: appuser UID 10001
+Auth sin clave 401
+Auth inválida 401
+Auth válida 200
+Runtime Docker, health y autenticación: OK
